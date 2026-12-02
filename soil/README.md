@@ -19,7 +19,7 @@ Hassan, Shivamogga, Kalaburagi, Bengaluru Rural) x 10 years (2015-2024). No API 
 | 3 | `python soil/eda.py` | `results/eda.md`, `results/eda_*.png` |
 | 4 | `python soil/train.py` | `results/results.csv`, `results/confusion_*.png`, `results/error_analysis.md`, `models/best_model.joblib` |
 | 5 | `python soil/predict.py` | example prediction with live data |
-| 6 | `streamlit run soil/app.py` | web app (English / ಕನ್ನಡ labels) |
+| 6 | `streamlit run soil/app.py` | web app |
 
 Setup: `pip install -r soil/requirements.txt` (Python 3.13).
 

@@ -15,7 +15,7 @@ import streamlit as st
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # repo root, so "chatbot" can be imported
 sys.path.insert(0, HERE)                    # this folder, so "predict" can be imported
-from chatbot.chat_ui import chat_tab, language_toggle, show_disclaimer, show_tips
+from chatbot.chat_ui import chat_tab, show_disclaimer, show_tips
 from chatbot.kannada import pretty, t
 import predict
 
@@ -83,7 +83,7 @@ def predictor_tab(lang):
 
 def main():
     st.set_page_config(page_title="AgriBot - Soil Health", page_icon="🪱")
-    lang = language_toggle()
+    lang = "English"   # the app is English only
     st.title("🪱 " + t("Farmer AgriBot", lang) + " - " + t("Soil Health", lang))
     show_disclaimer(lang)
     tab1, tab2 = st.tabs([t("Crop Suitability Predictor", lang), t("Ask AgriBot", lang)])
