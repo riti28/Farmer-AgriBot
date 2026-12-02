@@ -33,11 +33,6 @@ def load_chatbot():
     return rag
 
 
-def language_toggle():
-    """English / Kannada switch for the labels (in the sidebar)."""
-    return st.sidebar.radio("Language / ಭಾಷೆ", ["English", "ಕನ್ನಡ"], horizontal=True)
-
-
 def show_disclaimer(lang):
     text = DISCLAIMER if lang == "English" else DISCLAIMER + "  \n" + t(DISCLAIMER, lang)
     st.warning(text)

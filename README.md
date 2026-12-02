@@ -1,7 +1,7 @@
 # Farmer AgriBot (integrated)
 
 A group project for Karnataka farmers with four parts and one shared chatbot. Plain Python, scikit-learn, Streamlit,
-fastembed; **no API keys needed**; English / ಕನ್ನಡ labels.
+fastembed; **no API keys needed**; English only.
 
 > Not an agronomist. No yield guarantee. Consult your local KVK/agriculture officer.
 
@@ -61,7 +61,7 @@ project. What we did with each part:
 | `karnataka_real_crop_production.csv` (2,934 rows) | **Not used** | no raw government download or receipt; the zip's README says its provenance is unverified |
 | NumPy-from-scratch models incl. MLP / ResNet | **Replaced** by scikit-learn Pipelines (Dummy, DT, KNN, LR) | the brief asks for scikit-learn and no neural networks outside IPM |
 | 26-document BM25 corpus of schemes (with Kannada summaries) | **Reused as leads**: official links (Soil Health Card guidelines, PMKSY-PDMC 2023 guidelines, PMFBY guidelines, UAS Bengaluru varieties book, IIMR ragi practices, ICAR Kharif advisories, UAS Dharwad natural-farming module, MANAGE Karnataka schemes) were re-checked and used for new notes in our own words | unofficial links (e.g. yuvakanaja.in) dropped; schemes outside our 3 topics (Bhoomi, Yeshasvini, scholarships, KCC, e-NAM) not used |
-| Kannada words in the UI and retriever | **Idea kept**: English/ಕನ್ನಡ toggle for UI labels (`chatbot/kannada.py`) | G5 asks for bilingual-friendly; labels need a native-speaker check |
+| Kannada words in the UI and retriever | **Not used**: the app is English only (a Kannada label list is kept in `chatbot/kannada.py` for later) | team decision to keep the UI in English |
 | FastAPI + HTML UI, custom JSON-RPC MCP server | **Replaced** by Streamlit apps and a FastMCP server | same stack as IPM |
 | IPM material (DPPQS AESA guide, NICRA pesticide calculators) | **Ignored** | IPM is final |
 
