@@ -1,0 +1,4 @@
+Title: Soil Health Card scheme
+URL: https://soilhealth.dac.gov.in/
+Org: Soil Health Card portal, Dept of Agriculture and Farmers Welfare, Government of India
+The Soil Health Card (SHC) scheme gives every farmer a printed card with the test results of their field soil. The card reports 12 parameters: nitrogen, phosphorus and potassium, sulphur, the micronutrients zinc, iron, copper, manganese and boron, and pH, electrical conductivity (salt) and organic carbon. It also gives fertilizer and manure advice for the crops the farmer grows, based on the test. Samples are collected by the agriculture department and tested free of cost in government soil testing labs. In Karnataka, ask at the Raitha Samparka Kendra (RSK) of your hobli or the taluk agriculture office to get your soil tested. Using the card helps farmers apply only the fertilizer the soil needs, which saves money and protects soil health.

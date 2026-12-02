@@ -1,0 +1,4 @@
+Title: Basin irrigation for rice
+URL: https://www.fao.org/4/s8684e/s8684e03.htm
+Org: FAO Irrigation Water Management training manual 5: Irrigation methods, Chapter 2
+Basin irrigation means flooding level plots surrounded by bunds; it is the usual method for rice. Fields must be well levelled so water depth is even across the plot. Strong, well-maintained bunds stop water leaking to neighbouring plots. Continuous deep flooding uses much more water than rice actually needs. Methods like alternate wetting and drying can reduce water use in basins without lowering yield.
