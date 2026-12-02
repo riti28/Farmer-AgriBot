@@ -44,6 +44,12 @@ Shivamogga, Kalaburagi, Bengaluru Rural); see `fetch_data.py`.
 not raw totals. Deviation from the district's own normal makes Raichur and Shivamogga comparable; dry-spell length
 captures how rain is spread within the month; heat days count damage to the crop, not just the average temperature.
 
+## What the CNN actually reads
+For every row of `climate_data.csv` the model reads the **daily rows of that month** from `weather_daily.csv`,
+padded to 31 days, with 4 values per day (built by `make_dataset.day_channels`): rain / normal monthly rain (capped
+at 1), (Tmax - crop heat limit) / 5, a dry-day counter / 14 and a real-day flag; plus crop (one-hot), normal rain / 100
+and a wet-month flag. The monthly columns above are used for the labels, the EDA, the error analysis and the app summary.
+
 ## Label rule (rule-derived)
 Points: deficient rain (<= -20%) +1, large deficient (<= -60%) +2, large excess (>= +60%) +1, dry spell >= 14 days +1,
 heat days >= 5 +1 (>= 10: +2). Rain and dry-spell points only count when the month's normal rain is >= 50 mm.

@@ -23,11 +23,21 @@ Stress points: rain deficient (IMD: 20% or more below normal) +1, large deficien
 (60% above) +1, dry spell of 14+ days +1, 5+ heat days +1 (10+: +2). Rain points only count in months with a normal
 of at least 50 mm. 0 points = Low, 1 = Medium, 2+ = High. Then 10% random label noise.
 
-## 5. Models and metrics
-Same as the other modules: a scikit-learn Pipeline (one-hot crop + scaled numbers) with a Dummy baseline, Decision
-Tree, KNN (k=15) and Logistic Regression; stratified 80/20 split, `random_state=42`; accuracy, macro precision,
-recall and F1, ROC-AUC one-vs-rest, confusion matrices. The tree wins because the rule is a set of sharp thresholds
-("dry spell >= 14 days"), which is exactly what a tree learns; logistic regression draws straight lines.
+## 5. The model: a 1D CNN (deep learning)
+Each part of Farmer AgriBot uses a different neural network: IPM an MLP, Soil a Transformer, Water an LSTM,
+Climate a **1D CNN** (convolutional neural network).
+- Input: the month as **31 days x 4 values**: rain as a share of the month's normal rain, max temperature minus the
+  crop's heat limit, a dry-day counter (days in a row without rain) and a real-day flag (months shorter than 31 days
+  are padded with zeros).
+- A **convolution filter** is a small window (5 or 7 days) that slides along the month and lights up for a pattern,
+  such as "a week of hot days" or "a long dry run". Two convolution layers with ReLU are stacked.
+- **Pooling** keeps, for every filter, its strongest signal (max) and its average (mean) over the month.
+- These are joined with the crop, the normal rain and a wet-month flag and go through a small dense layer -> 3 scores.
+- Training (`model.py`, PyTorch): Adam, cross-entropy, mini-batches of 64, 100 passes, early stopping on 10% of the
+  training rows. Exported to **ONNX** and run with `onnxruntime` in the app.
+- We compare a **Dummy** baseline and two CNN sizes (16 filters / 5-day window, 32 filters / 7-day window);
+  stratified 80/20 split, `random_state=42`; accuracy, macro precision, recall and F1, ROC-AUC one-vs-rest,
+  confusion matrices. The CNN is a bit weaker on the **Medium** class, which depends on exact thresholds.
 
 ## 6. EDA highlights (see `results/eda.md`)
 Monsoon rain is deficient in about one district-year in five; long dry spells are most common in October when the
@@ -46,10 +56,10 @@ monsoon withdraws; Raichur (north-east dry zone) has the most high-stress months
 6. Where do the crop heat limits come from?
 7. Why are rice and maize rows almost identical?
 8. Explain the stress-point rule. Is it a prediction of the future?
-9. Why use a Decision Tree, KNN and Logistic Regression and not a neural network here?
+9. How does a 1D convolution filter work, and why are max and mean pooling both used?
 10. What does the confusion matrix show for the Medium class?
 11. What are most of the errors in the error analysis caused by?
-12. How does the app build a prediction from the last 30 days of weather?
+12. How does the app turn the last 30 days of weather into the CNN input?
 13. Name three climate-resilient practices the chatbot can explain and their sources.
 14. What is PMFBY and how does a farmer report a local crop loss?
 15. What would you need to turn this into a real early-warning system?
