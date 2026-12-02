@@ -20,7 +20,7 @@ No API keys anywhere.
 | 3 | `python water/eda.py` | `results/eda.md`, `results/eda_*.png` |
 | 4 | `python water/train.py` | `results/results.csv`, `results/confusion_*.png`, `results/error_analysis.md`, `models/best_model.joblib` |
 | 5 | `python water/predict.py` | example prediction with live weather |
-| 6 | `streamlit run water/app.py` | web app (English / ಕನ್ನಡ labels) |
+| 6 | `streamlit run water/app.py` | web app |
 
 Setup: `pip install -r water/requirements.txt` (Python 3.13).
 
