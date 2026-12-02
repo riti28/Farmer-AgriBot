@@ -28,11 +28,19 @@ Karnataka points and a published crop-requirement database.
 For pH, texture, rain and temperature: optimal = 2 points, inside the absolute range = 1, outside = 0.
 Any 0 -> Not suitable; all 2 -> Suitable; else Moderately suitable. Then 10% random noise.
 
-## 6. Models and metrics
-Pipeline = OneHotEncoder (crop, texture) + StandardScaler (numbers) + model. Dummy, Decision Tree, KNN (k=15),
-Logistic Regression; stratified 80/20 split, random_state=42; accuracy, macro precision/recall/F1, ROC-AUC (one-vs-rest),
-confusion matrices. The **Decision Tree** wins because the rule is made of range checks ("pH between 6.0 and 7.0"),
-which trees learn directly; logistic regression can only draw one straight boundary per class, but a range needs two.
+## 6. The model: a small Transformer (deep learning)
+Each part of Farmer AgriBot uses a different neural network: IPM an MLP, Soil a **Transformer**, Water an LSTM,
+Climate a CNN.
+- A Transformer is the architecture behind LLMs. Here it works on a table ("FT-Transformer" idea): each of the 11
+  numbers (pH, organic carbon, nitrogen, sand, silt, clay, CEC, rain, temperature, C:N, aridity) is turned into a
+  **token** (a vector of 16 numbers); the crop and soil texture become one more token; a special **[CLS]** token is added.
+- **Self-attention** lets every token look at every other token and decide which ones matter, so the model can
+  learn combinations such as "pH 8.2 is fine for cotton but too high for ragi".
+- After 1 or 2 attention layers the [CLS] token goes through a dense layer -> 3 scores -> softmax.
+- Training (`model.py`, PyTorch): Adam, cross-entropy, mini-batches of 64, 100 passes, early stopping on 10% of the
+  training rows; numbers scaled with the training mean and spread. Exported to **ONNX** and run with `onnxruntime`.
+- We compare a **Dummy** baseline with a 1-layer and a 2-layer Transformer; stratified 80/20 split, random_state=42;
+  accuracy, macro precision/recall/F1, ROC-AUC (one-vs-rest), confusion matrices. The 2-layer model wins.
 
 ## 7. Limitations
 Rule-derived labels; rainfed only; SoilGrids is a model, not a lab test (its organic carbon looks too high);
@@ -47,7 +55,7 @@ one weather point per district; ECOCROP ranges are global, not for specific Karn
 6. Why does rice come out Not suitable in Mandya, where farmers grow it?
 7. What is the De Martonne aridity index?
 8. Why was the Kaggle crop recommendation dataset in the zip not used?
-9. Why does Logistic Regression do badly on range rules?
+9. What is self-attention, and what are the tokens in your soil Transformer?
 10. What is CEC and why does it matter for fertilizer?
 11. What does a confusion matrix tell you that accuracy does not?
 12. What did the error analysis show?

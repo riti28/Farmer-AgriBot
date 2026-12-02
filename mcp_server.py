@@ -4,9 +4,9 @@ can use the soil, water and climate models and the shared knowledge base.
 (The IPM tools stay in ipm/mcp_server.py, unchanged.)
 
 Tools:
-  soil_suitability(crop, district, ...)      -> Suitable / Moderately suitable / Not suitable
-  irrigation_need(crop, crop_stage, ...)     -> Low / Medium / High + weekly water numbers
-  climate_stress(crop, district, month, ...) -> Low / Medium / High
+  soil_suitability(crop, district, ...)      -> Suitable / Moderately suitable / Not suitable (Transformer)
+  irrigation_need(crop, crop_stage, ...)     -> Low / Medium / High + weekly water numbers (LSTM)
+  climate_stress(crop, district, ...)        -> Low / Medium / High (1D CNN)
   search_agribot_knowledge(query)            -> best sentences from our notes, with citations
 
 Run:  python mcp_server.py          (starts the server over stdio)
@@ -32,7 +32,8 @@ mcp = FastMCP("farmer-agribot")
 
 @mcp.tool()
 def soil_suitability(crop: str, district: str, rain_mm: float | None = None, temp_c: float | None = None) -> dict:
-    """Rainfed crop suitability for a Karnataka district, from real SoilGrids soil and FAO ECOCROP needs.
+    """Rainfed crop suitability for a Karnataka district from a Transformer neural network,
+    using real SoilGrids soil and FAO ECOCROP crop needs.
 
     Args:
         crop: one of rice, maize, ragi, cotton, sugarcane
@@ -52,48 +53,43 @@ def soil_suitability(crop: str, district: str, rain_mm: float | None = None, tem
 
 
 @mcp.tool()
-def irrigation_need(crop: str, crop_stage: str, district: str, tmax: float, tmin: float, humidity: float,
-                    wind: float, radiation: float, rain_mm: float, rain_prev_week: float = 0.0,
-                    dry_days: int = 3) -> dict:
-    """Irrigation need for one crop-week, from FAO-56 crop water need and effective rain.
+def irrigation_need(crop: str, crop_stage: str, district: str, year: int | None = None, week: int | None = None) -> dict:
+    """Irrigation need for one crop-week from an LSTM neural network that reads 14 days of daily weather.
 
     Args:
         crop: one of rice, maize, ragi, cotton, sugarcane
         crop_stage: one of initial, development, mid_season, late_season
         district: a Karnataka district (see soil_suitability)
-        tmax, tmin: mean daily max / min temperature of the week (deg C)
-        humidity: mean relative humidity (%); wind: mean wind speed at 2 m (m/s)
-        radiation: mean solar radiation (MJ/m2/day); rain_mm: rain in the week (mm)
-        rain_prev_week: rain in the week before (mm); dry_days: days with < 1 mm rain this week
+        year, week: a past week (2015-2024, week 1-52); leave empty for the latest 14 days (NASA POWER, live)
     Returns:
-        {"irrigation_need", "confidence", "probabilities", "et0_mm", "etc_mm", "net_need_mm", "disclaimer"}
+        {"irrigation_need", "confidence", "probabilities", "et0_mm", "rain_mm", "etc_mm", "net_need_mm", "disclaimer"}
     """
-    label, confidence, probs, numbers = WATER.irrigation_need(
-        crop, crop_stage, district, tmax, tmin, humidity, wind, radiation, rain_mm, rain_prev_week, dry_days)
+    days = WATER.past_days(district, year, week) if year and week else WATER.latest_days(district)
+    label, confidence, probs, numbers = WATER.irrigation_need(crop, crop_stage, days)
     return {"irrigation_need": label, "confidence": round(confidence, 3), "probabilities": probs,
             **numbers, "disclaimer": DISCLAIMER}
 
 
 @mcp.tool()
-def climate_stress(crop: str, district: str, month: int, rain_mm: float, max_dry_spell: int,
-                   tmax_mean: float, heat_days: int, rainy_days: int = 5) -> dict:
-    """Climate stress of one crop-month compared with the district's 1991-2020 normal.
+def climate_stress(crop: str, district: str, year: int | None = None, month: int | None = None) -> dict:
+    """Climate stress of one crop-month from a 1D CNN that reads the daily rain and max temperature,
+    compared with the district's 1991-2020 normal.
 
     Args:
         crop: one of rice, maize, ragi, cotton, sugarcane
         district: a Karnataka district (see soil_suitability)
-        month: 1-12; rain_mm: rain in the month (mm); max_dry_spell: longest run of days with < 2.5 mm rain
-        tmax_mean: mean daily max temperature (deg C); heat_days: days above the crop's heat limit
-        rainy_days: days with >= 2.5 mm rain
+        year, month: a past month (1991-2024); leave empty for the latest 30 days (NASA POWER, live)
     Returns:
-        {"climate_stress", "confidence", "probabilities", "rain_deviation_pct", "normals", "disclaimer"}
+        {"climate_stress", "confidence", "probabilities", "summary" (rain vs normal, dry spell, heat days), "disclaimer"}
     """
-    normal = CLIMATE.normals(district, month)
-    label, confidence, probs, dev = CLIMATE.climate_stress(
-        crop, month, rain_mm, normal["normal_rain_mm"], rainy_days, max_dry_spell,
-        tmax_mean, normal["normal_tmax"], heat_days)
+    if year and month:
+        days = CLIMATE.past_month(district, year, month)
+    else:
+        days = CLIMATE.latest_days(district)
+        month = int(days["date"].iloc[-1].month)
+    label, confidence, probs, summary = CLIMATE.climate_stress(crop, district, month, days["PRECTOTCORR"], days["T2M_MAX"])
     return {"climate_stress": label, "confidence": round(confidence, 3), "probabilities": probs,
-            "rain_deviation_pct": dev, "normals": normal, "disclaimer": DISCLAIMER}
+            "summary": summary, "disclaimer": DISCLAIMER}
 
 
 @mcp.tool()
@@ -116,8 +112,8 @@ def search_agribot_knowledge(query: str) -> dict:
 if __name__ == "__main__":
     if "--test" in sys.argv:
         print(soil_suitability("ragi", "Mandya"))
-        print(irrigation_need("maize", "mid_season", "Raichur", 33, 22, 55, 3, 20, 5))
-        print(climate_stress("rice", "Mandya", 7, 40, 16, 30, 0))
+        print(irrigation_need("maize", "mid_season", "Raichur", 2019, 14))
+        print(climate_stress("rice", "Raichur", 2023, 7))
         print(search_agribot_knowledge("monsoon is late what should I sow"))
     else:
         mcp.run()  # stdio transport

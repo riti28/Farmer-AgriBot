@@ -34,6 +34,9 @@ All columns above plus:
 | rule_label | label from the rule before noise (only for error analysis) |
 | **suitability** | **target**: Suitable / Moderately suitable / Not suitable (rule label + 10% noise) |
 
+**What the Transformer reads:** the 11 numbers (7 soil + rain, temperature, c_to_n, aridity_index), scaled with the
+training mean and spread, each as one token; crop + texture_class (one-hot) as one more token.
+
 **Why these engineered features?** ECOCROP describes soil needs as light/medium/heavy texture, not raw percentages, so
 the texture class speaks the crop's language. The aridity index joins rain and heat into one "how dry is this place"
 number used in climate classification. C:N shows whether organic matter is well decomposed; it is informative for the

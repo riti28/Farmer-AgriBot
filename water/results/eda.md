@@ -28,7 +28,7 @@ No missing values.
 
 ![Share of High irrigation-need weeks by district](eda_by_district.png)
 
-**4. ET0 rises with heat, sun and dry air:** correlation with ET0 is tmax +0.93, radiation +0.78, vpd_kpa +0.91, wind +0.03, humidity -0.86. So VPD and radiation are useful engineered/raw features.
+**4. ET0 rises with heat, sun and dry air:** correlation with ET0 is tmax +0.94, radiation +0.78, vpd_kpa +0.91, wind +0.03, humidity -0.86. So VPD and radiation are useful engineered/raw features.
 
 ![Correlation of weather features with ET0](eda_et0_drivers.png)
 

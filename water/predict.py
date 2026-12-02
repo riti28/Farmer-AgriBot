@@ -1,21 +1,26 @@
 """
-Step 5: Use the trained model to predict IRRIGATION NEED for one crop-week,
-and load the latest real week of weather for a district from NASA POWER.
+Step 5: Use the trained LSTM (models/best_model.onnx, run with onnxruntime - no PyTorch needed)
+to predict IRRIGATION NEED from 14 days of daily weather: either the latest real days for a
+district (NASA POWER) or any past week from our 2015-2024 data.
 Used by app.py, the integrated app and the MCP server.
 
-Run: python predict.py   (prints one example)
+Run: python predict.py   (prints examples)
 """
+import json
 import os
 from datetime import date, timedelta
-import joblib
+import numpy as np
+import onnxruntime as ort
 import pandas as pd
 from fetch_data import DISTRICTS, fetch_daily
-from make_dataset import CROPS, EFFECTIVE_RAIN, STAGES, et0_fao56, sat_vp
+from make_dataset import CROPS, DAY_COLS, EFFECTIVE_RAIN, STAGES, add_daily_features, et0_fao56, sat_vp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODEL = joblib.load(os.path.join(HERE, "models", "best_model.joblib"))
-ELEVATION = {"Mandya": 790, "Mysuru": 788, "Raichur": 425, "Dharwad": 628, "Belagavi": 642,   # m, from NASA
-             "Hassan": 812, "Shivamogga": 366, "Kalaburagi": 521, "Bengaluru Rural": 842}  # POWER grid
+SESSION = ort.InferenceSession(os.path.join(HERE, "models", "best_model.onnx"))
+PREP = json.load(open(os.path.join(HERE, "models", "preprocess.json")))
+CLASSES = PREP["classes"]
+PAST = add_daily_features(pd.read_csv(os.path.join(HERE, "data", "weather_daily.csv")))
+ELEVATION = PAST.groupby("district")["elevation_m"].first().to_dict()   # NASA grid elevation (m)
 
 
 def kc_for(crop, crop_stage):
@@ -24,45 +29,46 @@ def kc_for(crop, crop_stage):
     return dict(zip(STAGES, [kc_ini, (kc_ini + kc_mid) / 2, kc_mid, kc_end]))[crop_stage]
 
 
-def irrigation_need(crop, crop_stage, district, tmax, tmin, humidity, wind, radiation,
-                    rain_mm, rain_prev_week, dry_days):
-    """Return (label, confidence, {class: probability}, water numbers) for one week.
-    Weather values are 7-day means (rain = 7-day totals)."""
-    lat = DISTRICTS[district][0]
-    day = date.today().timetuple().tm_yday
-    et0_week = 7 * float(et0_fao56(tmax, tmin, humidity, wind, radiation, lat, ELEVATION[district], day))
-    vpd = float(sat_vp((tmax + tmin) / 2) * (1 - humidity / 100))
-    row = pd.DataFrame([{"crop": crop, "crop_stage": crop_stage, "tmax": tmax, "tmin": tmin,
-                         "humidity": humidity, "wind": wind, "radiation": radiation, "rain_mm": rain_mm,
-                         "rain_prev_week": rain_prev_week, "et0_mm": et0_week, "vpd_kpa": vpd,
-                         "dry_days": dry_days}])
-    probs = dict(zip(MODEL.classes_, MODEL.predict_proba(row)[0].round(3)))
-    best = max(probs, key=probs.get)
-    etc = kc_for(crop, crop_stage) * et0_week
-    numbers = {"et0_mm": round(et0_week, 1), "etc_mm": round(etc, 1),
-               "net_need_mm": round(max(0.0, etc - EFFECTIVE_RAIN * rain_mm), 1)}
-    return best, float(probs[best]), {k: float(v) for k, v in probs.items()}, numbers
+def irrigation_need(crop, crop_stage, days):
+    """days = table of 14 daily rows (oldest first) with the DAY_COLS columns.
+    Returns (label, confidence, {class: probability}, water numbers for the last 7 days)."""
+    x = ((days[DAY_COLS].to_numpy(dtype="float32") - PREP["day_mean"]) / PREP["day_std"]).astype("float32")
+    static = np.array([[1.0 if crop == c else 0.0 for c in CROPS] +
+                       [1.0 if crop_stage == s else 0.0 for s in STAGES]], dtype="float32")
+    scores = SESSION.run(None, {"days": x[None], "static": static})[0][0]
+    probs = np.exp(scores - scores.max()) / np.exp(scores - scores.max()).sum()   # softmax
+    best = int(probs.argmax())
+    week = days.tail(7)
+    etc = kc_for(crop, crop_stage) * week["et0"].sum()
+    numbers = {"et0_mm": round(float(week["et0"].sum()), 1), "rain_mm": round(float(week["PRECTOTCORR"].sum()), 1),
+               "etc_mm": round(float(etc), 1),
+               "net_need_mm": round(max(0.0, float(etc - EFFECTIVE_RAIN * week["PRECTOTCORR"].sum())), 1)}
+    return CLASSES[best], float(probs[best]), {c: round(float(p), 3) for c, p in zip(CLASSES, probs)}, numbers
 
 
-def latest_weeks(district):
-    """Mean weather of the latest 7 days NASA POWER has, plus the rain of the 7 days before."""
+def past_days(district, year, week):
+    """14 days (week before + the chosen week, 1-52) from our saved 2015-2024 data."""
+    d = PAST[PAST["district"] == district]
+    before = (year, week - 1) if week > 1 else (year - 1, 52)
+    return pd.concat([d[(d["year"] == before[0]) & (d["week"] == before[1])],
+                      d[(d["year"] == year) & (d["week"] == week)]])
+
+
+def latest_days(district):
+    """The latest 14 complete days that NASA POWER has (it is a few days behind)."""
     lat, lon = DISTRICTS[district]
     today = date.today()
     daily, _ = fetch_daily(lat, lon, (today - timedelta(days=30)).strftime("%Y%m%d"), today.strftime("%Y%m%d"))
-    daily = daily.dropna().tail(14)
-    week, before = daily.tail(7), daily.head(7)
-    return {"tmax": round(float(week["T2M_MAX"].mean()), 1), "tmin": round(float(week["T2M_MIN"].mean()), 1),
-            "humidity": round(float(week["RH2M"].mean()), 1), "wind": round(float(week["WS2M"].mean()), 1),
-            "radiation": round(float(week["ALLSKY_SFC_SW_DWN"].mean()), 1),
-            "rain_mm": round(float(week["PRECTOTCORR"].sum()), 1),
-            "rain_prev_week": round(float(before["PRECTOTCORR"].sum()), 1),
-            "dry_days": int((week["PRECTOTCORR"] < 1).sum()),
-            "from": week.index[0].date().isoformat(), "to": week.index[-1].date().isoformat()}
+    daily = daily.dropna().tail(14).copy()
+    daily["et0"] = et0_fao56(daily["T2M_MAX"], daily["T2M_MIN"], daily["RH2M"], daily["WS2M"],
+                             daily["ALLSKY_SFC_SW_DWN"], lat, ELEVATION[district], daily.index.day_of_year)
+    daily["vpd"] = sat_vp((daily["T2M_MAX"] + daily["T2M_MIN"]) / 2) * (1 - daily["RH2M"] / 100)
+    return daily.rename_axis("date").reset_index()
 
 
 if __name__ == "__main__":
-    print(irrigation_need("maize", "mid_season", "Raichur", 33, 22, 55, 3, 20, 5, 0, 6))
-    w = latest_weeks("Mandya")
-    print("Latest week, Mandya:", w)
-    print(irrigation_need("rice", "development", "Mandya", **{k: w[k] for k in
-          ["tmax", "tmin", "humidity", "wind", "radiation", "rain_mm", "rain_prev_week", "dry_days"]}))
+    print("Raichur, maize at flowering, week 14 of 2019:",
+          irrigation_need("maize", "mid_season", past_days("Raichur", 2019, 14))[:3])
+    live = latest_days("Mandya")
+    print("Latest 14 days, Mandya:", live["date"].iloc[0].date(), "->", live["date"].iloc[-1].date())
+    print(irrigation_need("rice", "development", live))

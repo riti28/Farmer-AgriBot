@@ -71,7 +71,7 @@ def predictor_tab(lang):
                   "cec": cec, "rain_mm": rain, "temp_c": temp}
         label, confidence, probs = predict.suitability(crop, **values)
         st.subheader(f"{t('Crop suitability', lang)}: :{COLOUR[label]}[{t(label, lang)}]")
-        st.write(f"{t('Model confidence', lang)}: **{confidence:.0%}** (rainfed: irrigation is not counted)")
+        st.write(f"Model confidence (Transformer neural network): **{confidence:.0%}** (rainfed: irrigation is not counted)")
         st.caption(t("Probability of each class", lang))
         st.bar_chart(pd.Series(probs).reindex(ORDER))
         compare = predict.all_crops(values)

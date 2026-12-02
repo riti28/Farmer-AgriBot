@@ -93,6 +93,44 @@ def add_normals(monthly):
     return monthly
 
 
+N_DAYS = 31   # every month is padded to 31 days for the CNN
+
+
+def day_channels(rain, tmax, normal_rain, heat_c):
+    """The CNN input for one crop-month: 31 days x 4 daily values (missing days stay 0).
+      0: rain that day / normal rain of the whole month (capped at 1)  -> the sum is the rain ratio
+      1: (max temperature - the crop's heat limit) / 5                  -> above 0 = a hot day
+      2: dry-day counter: days in a row with < 2.5 mm, / 14             -> 1.0 = a 14-day dry spell
+      3: 1 for a real day, 0 for padding"""
+    rain, tmax = np.asarray(rain, dtype=float)[:N_DAYS], np.asarray(tmax, dtype=float)[:N_DAYS]
+    counter, run = [], 0
+    for r in rain:
+        run = run + 1 if r < RAINY_DAY_MM else 0
+        counter.append(run)
+    out = np.zeros((N_DAYS, 4), dtype="float32")
+    out[:len(rain), 0] = np.minimum(rain / max(normal_rain, 1.0), 1.0)
+    out[:len(rain), 1] = (tmax - heat_c) / 5
+    out[:len(rain), 2] = np.array(counter) / 14
+    out[:len(rain), 3] = 1.0
+    return out
+
+
+def static_values(crop, normal_rain):
+    """Crop as 0/1 columns + normal rain (/100 mm) + wet-month flag (normal rain >= 50 mm)."""
+    return [1.0 if crop == c else 0.0 for c in CROPS] + [normal_rain / 100, float(normal_rain >= WET_MONTH_MM)]
+
+
+def month_sequences(daily, rows):
+    """CNN inputs for every row (crop, district, year, month): (rows, 31, 4) and (rows, 7)."""
+    months = {key: part for key, part in daily.groupby(["district", "year", "month"])}
+    days, static = [], []
+    for r in rows.itertuples():
+        part = months[(r.district, r.year, r.month)]
+        days.append(day_channels(part["PRECTOTCORR"], part["T2M_MAX"], r.normal_rain_mm, CROPS[r.crop]["heat_c"]))
+        static.append(static_values(r.crop, r.normal_rain_mm))
+    return np.stack(days), np.array(static, dtype="float32")
+
+
 if __name__ == "__main__":
     raw = pd.read_csv(os.path.join(HERE, "data", "weather_daily.csv"))
     monthly, daily = monthly_table(raw)

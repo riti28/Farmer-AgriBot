@@ -1,5 +1,6 @@
 """
-Step 5: Use the trained model to predict CROP SUITABILITY for one field,
+Step 5: Use the trained Transformer (models/best_model.onnx, run with onnxruntime - no PyTorch
+needed) to predict CROP SUITABILITY for one field,
 and load real soil (SoilGrids) and the last 12 months of weather (NASA POWER) for a district.
 Used by app.py, the integrated app and the MCP server.
 
@@ -7,13 +8,16 @@ Run: python predict.py   (prints one example)
 """
 import os
 from datetime import date, timedelta
-import joblib
+import json
+import numpy as np
+import onnxruntime as ort
 import pandas as pd
 from fetch_data import DISTRICTS, fetch_daily, soil_at
 from make_dataset import ECOCROP, add_features
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODEL = joblib.load(os.path.join(HERE, "models", "best_model.joblib"))
+SESSION = ort.InferenceSession(os.path.join(HERE, "models", "best_model.onnx"))
+PREP = json.load(open(os.path.join(HERE, "models", "preprocess.json")))
 SOIL_POINTS = pd.read_csv(os.path.join(HERE, "data", "soil_raw.csv"))   # saved SoilGrids points
 SOIL_COLS = ["phh2o", "soc", "nitrogen", "sand", "silt", "clay", "cec"]
 
@@ -23,9 +27,13 @@ def suitability(crop, phh2o, soc, nitrogen, sand, silt, clay, cec, rain_mm, temp
     row = add_features(pd.DataFrame([{"crop": crop, "phh2o": phh2o, "soc": soc, "nitrogen": nitrogen,
                                       "sand": sand, "silt": silt, "clay": clay, "cec": cec,
                                       "rain_mm": rain_mm, "temp_c": temp_c}]))
-    probs = dict(zip(MODEL.classes_, MODEL.predict_proba(row)[0].round(3)))
-    best = max(probs, key=probs.get)
-    return best, float(probs[best]), {k: float(v) for k, v in probs.items()}
+    numbers = ((row[PREP["number_cols"]].to_numpy(dtype="float32") - PREP["mean"]) / PREP["std"]).astype("float32")
+    static = np.array([[1.0 if crop == c else 0.0 for c in ECOCROP] +
+                       [1.0 if row["texture_class"][0] == x else 0.0 for x in PREP["textures"]]], dtype="float32")
+    scores = SESSION.run(None, {"numbers": numbers, "static": static})[0][0]
+    probs = np.exp(scores - scores.max()) / np.exp(scores - scores.max()).sum()   # softmax
+    best = int(probs.argmax())
+    return PREP["classes"][best], float(probs[best]), {c: round(float(p), 3) for c, p in zip(PREP["classes"], probs)}
 
 
 def saved_soil(district):
