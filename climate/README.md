@@ -20,7 +20,7 @@ Coverage: 5 crops x 9 districts x 34 years (1991-2024), monthly. No API keys any
 | 3 | `python climate/eda.py` | `results/eda.md`, `results/eda_*.png` |
 | 4 | `python climate/train.py` | `results/results.csv`, `results/confusion_*.png`, `results/error_analysis.md`, `models/best_model.joblib` |
 | 5 | `python climate/predict.py` | example prediction with the last 30 days of weather |
-| 6 | `streamlit run climate/app.py` | web app (English / ಕನ್ನಡ labels) |
+| 6 | `streamlit run climate/app.py` | web app |
 
 Setup: `pip install -r climate/requirements.txt` (Python 3.13).
 
