@@ -13,7 +13,7 @@ import streamlit as st
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
-from chatbot.chat_ui import chat_tab, language_toggle, load_model, show_disclaimer
+from chatbot.chat_ui import chat_tab, load_model, show_disclaimer
 from chatbot.kannada import pretty, t
 from chatbot.modules import load_module   # imports ipm/, soil/, water/, climate/ side by side
 
@@ -67,7 +67,7 @@ def ipm_predictor_tab(lang, ipm):
 
 
 st.set_page_config(page_title="Farmer AgriBot", page_icon="🌾")
-lang = language_toggle()
+lang = "English"   # the app is English only
 modules = load_all()
 choices = {"Integrated Pest Management (IPM)": ("🐛", "Pest Risk Predictor"),
            "Soil Health": ("🪱", "Crop Suitability Predictor"),

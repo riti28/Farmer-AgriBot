@@ -9,8 +9,8 @@ This folder is **identical** on every branch (`main`, `soil-health`, `water-cons
   3 suggested topics + "Ask your local KVK", and an **optional Groq LLM** only if `GROQ_API_KEY` is set.
 - `corpus/` - 118 notes: the 49 IPM notes (copied unchanged) + 24 soil + 22 water + 23 climate notes in our own words.
   Each note starts with `Title:`, `URL:` (exact page or PDF) and `Org:`. Sources and their status: `SOURCES.md`.
-- `chat_ui.py` - the Streamlit chat tab, language toggle, disclaimer and "tips" used by every app.
-- `kannada.py` - English -> Kannada labels for the app (answers stay in English).
+- `chat_ui.py` - the Streamlit chat tab, disclaimer and "tips" used by every app.
+- `kannada.py` - label helper `t()`; the apps are English only, the Kannada word list is kept for later use.
 - `modules.py` - lets the root app import `ipm/`, `soil/`, `water/`, `climate/` side by side.
 - `eval.py` + `eval/questions.csv` - 52 IPM + 32 soil + 30 water + 30 climate questions + 10 off-topic.
 - `models/chunk_embeddings.npz` - cached note embeddings (rebuilt automatically if the notes change).
