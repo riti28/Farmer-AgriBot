@@ -17,8 +17,20 @@ from chatbot.chat_ui import chat_tab, load_model, show_disclaimer
 from chatbot.kannada import pretty, t
 from chatbot.modules import load_module   # imports ipm/, soil/, water/, climate/ side by side
 
+
+def code_version():
+    """Newest change time of the modules' code and models: it changes after a git push."""
+    times = [os.path.getmtime(os.path.join(ROOT, folder, sub, name))
+             for folder in ["ipm", "soil", "water", "climate"] for sub in ["", "models"]
+             if os.path.isdir(os.path.join(ROOT, folder, sub))
+             for name in os.listdir(os.path.join(ROOT, folder, sub))
+             if name.endswith((".py", ".onnx", ".json", ".joblib"))]
+    return max(times)
+
+
 @st.cache_resource(show_spinner="Loading the 4 modules (first visit only)...")
-def load_all():
+def load_all(version):
+    """Import the 4 modules once; load them again when their code or models change (version)."""
     ipm = {"predict": load_module("ipm", "predict"), "make_dataset": load_module("ipm", "make_dataset"),
            "fetch_data": load_module("ipm", "fetch_data")}
     ipm["predict"].rag.EMBEDDER = load_model()     # IPM's own rag.py shares the same embedding model
@@ -68,7 +80,7 @@ def ipm_predictor_tab(lang, ipm):
 
 st.set_page_config(page_title="Farmer AgriBot", page_icon="🌾")
 lang = "English"   # the app is English only
-modules = load_all()
+modules = load_all(code_version())
 choices = {"Integrated Pest Management (IPM)": ("🐛", "Pest Risk Predictor"),
            "Soil Health": ("🪱", "Crop Suitability Predictor"),
            "Water Conservation": ("💧", "Irrigation Need Predictor"),
