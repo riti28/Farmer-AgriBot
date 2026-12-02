@@ -1,0 +1,4 @@
+Title: Drip irrigation
+URL: https://www.fao.org/4/s8684e/s8684e07.htm
+Org: FAO Irrigation Water Management training manual 5: Irrigation methods, Chapter 6
+Drip irrigation gives water drop by drop directly to the root zone through pipes and emitters. Because only the root area is wetted, much less water is lost to evaporation, runoff and deep drainage than with flood irrigation. Drip irrigation suits row crops like sugarcane, cotton, vegetables and fruit trees. Fertilizers can be given through the drip system (fertigation), which saves fertilizer and labour. Water must be filtered and the lines flushed regularly to stop emitters from clogging. The cost of the system is high, but government schemes give a subsidy to farmers.

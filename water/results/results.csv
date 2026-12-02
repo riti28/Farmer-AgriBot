@@ -1,0 +1,5 @@
+model,accuracy,precision_macro,recall_macro,macro_f1,roc_auc_ovr
+Dummy (most frequent),0.424,0.141,0.333,0.199,0.5
+Decision Tree,0.848,0.839,0.831,0.834,0.897
+KNN (k=15),0.769,0.743,0.736,0.737,0.877
+Logistic Regression,0.772,0.753,0.729,0.729,0.886

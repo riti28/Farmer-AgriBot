@@ -1,0 +1,4 @@
+Title: Weather-based agro advisories (GKMS, Meghdoot app)
+URL: https://internal.imd.gov.in/press_release/20220824_pr_1790.pdf
+Org: India Meteorological Department (IMD): press release on Gramin Krishi Mausam Sewa
+IMD and its District Agromet Units at Krishi Vigyan Kendras issue agro-advisories twice a week, on Tuesdays and Fridays. The advisories combine the 5-day weather forecast with advice on sowing, irrigation, spraying and harvesting. Farmers can get them through the Meghdoot and Mausam mobile apps, SMS and WhatsApp groups. Advisories are given in English and regional languages, including Kannada. Using the forecast helps avoid wasting fertilizer and pesticide before rain and plan irrigation before dry spells.

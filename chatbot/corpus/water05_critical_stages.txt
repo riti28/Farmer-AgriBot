@@ -1,0 +1,4 @@
+Title: Critical crop stages for water
+URL: https://www.fao.org/4/t7202e/t7202e05.htm
+Org: FAO Irrigation Water Management training manual 4: Influence of water shortages on yields
+Crops are most sensitive to water shortage at flowering and early grain or fruit formation. For maize the most critical period is tasselling and silking; a short drought then can cut yield sharply. For rice the critical stages are panicle initiation and flowering. For cotton water stress at flowering and boll formation causes shedding of squares and bolls. For ragi, tillering and flowering are sensitive stages. If water is limited, give protective irrigation at these critical stages first.
