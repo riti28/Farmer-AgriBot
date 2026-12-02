@@ -1,0 +1,4 @@
+Title: Effective rainfall: how much rain the crop can use
+URL: https://www.fao.org/4/s2022e/s2022e08.htm
+Org: FAO Irrigation Water Management training manual 3: Irrigation water needs
+Not all rain that falls is used by the crop. Some runs off the surface, some drains below the roots and some evaporates. The part that stays in the root zone and is used by the crop is called effective rainfall. Light showers on dry soil and very heavy downpours are the least effective. The irrigation water need is the crop water need minus the effective rainfall. AgriBot assumes that 80% of weekly rain is effective, a simple fixed-percentage method used in FAO's CROPWAT program.

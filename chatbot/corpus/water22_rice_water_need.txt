@@ -1,0 +1,4 @@
+Title: How much water does rice need?
+URL: https://www.fao.org/4/s2022e/s2022e07.htm
+Org: FAO Irrigation Water Management training manual 3: Crop water needs
+Rice needs more water than other cereals because water is also lost from flooded fields by deep percolation and seepage. Water is needed for land preparation (puddling), keeping a water layer and the crop's own evapotranspiration. Total water use for a rice crop is often 1200 mm or more, much higher than maize or ragi. Good field levelling, strong bunds and puddling reduce seepage losses. In water-short areas, aerobic rice, direct seeded rice or alternate wetting and drying use less water.

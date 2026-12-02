@@ -1,0 +1,4 @@
+Title: Crop coefficient (Kc) and crop stages
+URL: https://www.fao.org/4/x0490e/x0490e0b.htm
+Org: FAO Irrigation and Drainage Paper 56, Chapter 6
+The crop coefficient Kc shows how much water a crop uses compared with the reference grass. Kc is small at the initial stage when plants are small, rises during crop development, is highest at the mid-season stage around flowering and falls in the late season. FAO gives a mid-season Kc of about 1.20 for rice and maize, 1.15 to 1.20 for cotton, 1.25 for sugarcane and 1.00 for millets. Crop water need (ETc) equals Kc multiplied by ET0. So a maize crop at flowering on a day with ET0 of 5 mm uses about 6 mm of water. Water shortage at the mid-season stage hurts yield the most.

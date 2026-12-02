@@ -1,0 +1,4 @@
+Title: Water quality for irrigation (salty borewell water)
+URL: https://www.fao.org/4/t0234e/t0234e00.htm
+Org: FAO Irrigation and Drainage Paper 29: Water quality for agriculture
+Borewell or canal water can contain dissolved salts that harm crops and soil. Salt in water is measured as electrical conductivity (EC); high EC water can cause salt build-up in the soil. Water with too much sodium compared with calcium and magnesium can make the soil hard and sticky. Get irrigation water tested at a soil and water testing lab if crops show leaf burn or the soil develops a white crust. With salty water, irrigate more often, provide drainage, add organic manure and grow more salt-tolerant crops. Drip irrigation keeps salts away from the roots better than flood irrigation.

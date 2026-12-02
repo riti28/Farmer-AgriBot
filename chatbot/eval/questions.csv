@@ -1,0 +1,155 @@
+id,module,question,expected_doc_ids,answer_keyword
+1,ipm,What is integrated pest management?,ipm01_what_is_ipm,natural enemies
+2,ipm,What is push-pull intercropping against fall armyworm?,ipm26_faw_africa,push-pull
+3,ipm,What is the economic threshold level?,ipm03_economic_threshold,control action
+4,ipm,How should I scout my field for pests?,ipm03_economic_threshold,zig-zag
+5,ipm,What is hopper burn in rice?,ipm04_rice_bph,hopper burn
+6,ipm,At how many hoppers per hill should I act against brown planthopper?,ipm04_rice_bph,10 hoppers
+7,ipm,What are the symptoms of yellow stem borer: dead heart and white ear?,ipm05_rice_stem_borer,dead heart
+8,ipm,How can I reduce rice stem borer egg masses before transplanting?,ipm05_rice_stem_borer,clip
+9,ipm,How do I manage rice leaf folder?,ipm06_rice_other_pests,leaf folder
+10,ipm,How do I identify fall armyworm larva?,ipm07_faw_identification,inverted Y
+11,ipm,When was fall armyworm first reported in India?,ipm07_faw_identification,2018
+12,ipm,Can sand or ash in the maize whorl control fall armyworm?,ipm08_faw_management,whorl
+13,ipm,How many pheromone traps per acre for fall armyworm in Karnataka?,ipm09_faw_karnataka,5 per acre
+14,ipm,How was pink bollworm eradicated in the United States?,ipm29_pbw_usa|ipm11_pbw_management,sterile
+15,ipm,What damage does pink bollworm cause in cotton bolls?,ipm10_pbw_biology,rosette
+16,ipm,Is Bt cotton still protecting against pink bollworm?,ipm10_pbw_biology,resistance
+17,ipm,Why should cotton crop be terminated by December?,ipm11_pbw_management,December
+18,ipm,What is mating disruption for pink bollworm?,ipm11_pbw_management,mating
+19,ipm,How to manage sucking pests of cotton in north Karnataka?,ipm12_cotton_raichur,sticky traps
+20,ipm,What weather favours early shoot borer in sugarcane?,ipm13_esb_biology,dry
+21,ipm,Does trash mulching reduce sugarcane early shoot borer?,ipm14_esb_management,trash mulching
+22,ipm,What are the symptoms of neck blast in ragi?,ipm15_ragi_blast,neck
+23,ipm,Which ragi variety is resistant to blast?,ipm16_ragi_blast_management,GPU 28
+24,ipm,What is Trichogramma and how does it work?,ipm17_biocontrol_agents|ipm05_rice_stem_borer|ipm14_esb_management,Trichogramma
+25,ipm,How often should pheromone lures be changed?,ipm18_traps,2-4 weeks
+26,ipm,What safety precautions should I take while spraying pesticide?,ipm19_safe_pesticide_use,gloves
+27,ipm,Where can a farmer get a diagnosis for a sick plant?,ipm20_extension_plant_clinics,plant clinics
+28,ipm,worms eating my maize,ipm47_maize_pests_overview|ipm07_faw_identification|ipm08_faw_management|ipm09_faw_karnataka|ipm26_faw_africa,armyworm|borer
+29,ipm,which spray for cotton,ipm49_cotton_pests_overview|ipm11_pbw_management|ipm12_cotton_raichur,sucking|bollworm
+30,ipm,insects in sugarcane,ipm48_sugarcane_pests_overview|ipm13_esb_biology|ipm14_esb_management,borer
+31,ipm,when should I spray insecticide,ipm38_when_to_spray|ipm03_economic_threshold,threshold
+32,ipm,rice crop pest,ipm46_rice_pests_overview|ipm04_rice_bph|ipm05_rice_stem_borer|ipm25_rice_global,borer|planthopper
+33,ipm,my rice leaves are turning yellow what to do,ipm39_yellow_leaves|ipm46_rice_pests_overview|ipm04_rice_bph,deficiency|hopper
+34,ipm,how to control aphids,ipm30_aphids,neem|lady beetle|natural enemies
+35,ipm,my crop is dying,ipm45_crop_dying|ipm39_yellow_leaves,root|wilt
+36,ipm,what is neem oil,ipm40_neem,azadirachtin
+37,ipm,small white flies under my cotton leaves,ipm31_whitefly,whitefl
+38,ipm,white ants are eating my sugarcane,ipm35_termites|ipm48_sugarcane_pests_overview,termite
+39,ipm,rats in my paddy field,ipm37_rats,burrow|rodent
+40,ipm,my plant leaves have silver streaks,ipm32_thrips,thrips
+41,ipm,tiny red insects with web under the leaves,ipm33_mites,mite
+42,ipm,cotton leaf edges turning red and curling,ipm34_jassids,jassid|leafhopper
+43,ipm,grubs eating roots of groundnut,ipm36_white_grub,grub
+44,ipm,how much pesticide per acre,ipm44_pesticide_label,litre|label
+45,ipm,is there an organic way to kill caterpillars,ipm42_bt|ipm40_neem,neem|thuringiensis|bt
+46,ipm,how do I treat seeds before sowing,ipm43_seed_treatment,fungicide|trichoderma
+47,ipm,what is trichoderma,ipm41_trichoderma,fungus
+48,ipm,how to stop fungus disease in roots,ipm41_trichoderma|ipm45_crop_dying,trichoderma|root rot
+49,ipm,black spots on ragi leaves,ipm15_ragi_blast|ipm16_ragi_blast_management|ipm28_finger_millet_africa,blast
+50,ipm,my paddy has brown dried patches,ipm04_rice_bph|ipm25_rice_global|ipm46_rice_pests_overview,hopper
+51,ipm,worms inside cotton bolls,ipm10_pbw_biology|ipm11_pbw_management|ipm49_cotton_pests_overview,bollworm
+52,ipm,what does the colour on a pesticide bottle mean,ipm44_pesticide_label|ipm19_safe_pesticide_use,triangle|toxic
+53,soil,What is the Soil Health Card scheme?,soil01_soil_health_card,12 parameters
+54,soil,how do i get my soil tested,soil01_soil_health_card|soil03_soil_sampling,RSK|soil testing lab
+55,soil,what does low organic carbon mean on my soil card,soil02_reading_soil_test|soil06_organic_matter,0.5
+56,soil,how to read soil test report,soil02_reading_soil_test,"low, medium or high"
+57,soil,nitrogen is low in soil report what to do,soil02_reading_soil_test|soil11_fertilizer_by_soil_test,increased|split
+58,soil,How should I take a soil sample?,soil03_soil_sampling,V-shaped|zig-zag
+59,soil,when to collect soil sample,soil03_soil_sampling,after harvest
+60,soil,my soil is acidic how to correct it,soil04_acid_soils|soil24_soil_ph_crop,lime
+61,soil,How much lime should I apply?,soil04_acid_soils,soil test
+62,soil,white crust on my field soil,soil05_saline_sodic_soils,saline|salt
+63,soil,How to reclaim sodic soil?,soil05_saline_sodic_soils|soil24_soil_ph_crop,gypsum
+64,soil,why is organic matter important,soil06_organic_matter,water
+65,soil,how to increase organic carbon in soil,soil06_organic_matter|soil09_green_manure|soil07_compost,manure|compost
+66,soil,how to make compost at home farm,soil07_compost,heap|pit
+67,soil,how to prepare vermicompost,soil08_vermicompost,earthworm
+68,soil,which crops are used for green manure,soil09_green_manure,sunhemp|dhaincha
+69,soil,What is Rhizobium used for?,soil10_biofertilizers,pulses|nodules
+70,soil,biofertilizer for ragi,soil10_biofertilizers|soil23_ragi_soil,Azospirillum
+71,soil,how much urea should i put,soil11_fertilizer_by_soil_test|soil13_neem_coated_urea,soil test|split
+72,soil,zinc deficiency symptoms in maize,soil12_micronutrients_karnataka,zinc
+73,soil,what is neem coated urea,soil13_neem_coated_urea,neem
+74,soil,black soil or red soil which is better for water,soil14_karnataka_soils|soil18_texture_water,hold
+75,soil,my topsoil is washing away in rain,soil15_soil_erosion|soil16_conservation_agriculture,bund|slope
+76,soil,What is conservation agriculture?,soil16_conservation_agriculture,three principles
+77,soil,can i burn the straw after harvest,soil17_crop_residue,burning
+78,soil,sandy soil water holding,soil18_texture_water,sandy
+79,soil,how to start organic farming scheme,soil19_organic_farming_pkvy,PKVY|cluster
+80,soil,what is jeevamrutha,soil20_natural_farming,fermented
+81,soil,which crop is suitable for my soil and rainfall,soil21_crop_suitability|soil24_soil_ph_crop,ECOCROP|pH
+82,soil,is rice suitable in low rainfall district,soil21_crop_suitability,rainfall
+83,soil,where does the soil data in this app come from,soil22_soilgrids,SoilGrids
+84,soil,best soil for ragi,soil23_ragi_soil|soil21_crop_suitability,red loamy|ragi
+85,water,What is evapotranspiration?,water01_crop_water_need,evaporation
+86,water,how much water does my maize need,water02_crop_coefficient|water01_crop_water_need|water18_irrigation_need_model,Kc
+87,water,what is crop coefficient,water02_crop_coefficient,Kc
+88,water,does all the rain reach my crop,water03_effective_rain,effective
+89,water,when should i irrigate my crop,water04_when_to_irrigate|water05_critical_stages,irrigat
+90,water,how often to water sandy soil,water04_when_to_irrigate|soil18_texture_water,sandy
+91,water,which stage of maize needs water most,water05_critical_stages|water02_crop_coefficient,silking|flowering
+92,water,benefits of drip irrigation,water06_drip_irrigation|water19_sugarcane_water,root zone|drip
+93,water,drip lines getting blocked,water06_drip_irrigation,clog|filter
+94,water,is sprinkler good for groundnut,water07_sprinkler,sprinkler
+95,water,What is alternate furrow irrigation?,water08_furrow_irrigation,alternate furrows
+96,water,how to irrigate paddy field,water09_basin_rice|water10_awd_rice|water22_rice_water_need,flood|basin
+97,water,What is alternate wetting and drying?,water10_awd_rice,15 cm
+98,water,how to save water in paddy,water10_awd_rice|water22_rice_water_need|water09_basin_rice,wetting and drying|AWD
+99,water,subsidy for drip irrigation,water11_pmksy_per_drop|water12_pdmc_guidelines|water06_drip_irrigation,subsidy
+100,water,what is per drop more crop,water11_pmksy_per_drop|water12_pdmc_guidelines,micro-irrigation
+101,water,how to apply for krishi honda,water13_krishi_bhagya,Raitha Samparka Kendra|farm pond
+102,water,farm pond scheme karnataka,water13_krishi_bhagya,Krishi Bhagya
+103,water,how to keep rain water in my field,water14_in_situ_conservation|water15_mulching,compartment|ridges
+104,water,what is compartment bunding,water14_in_situ_conservation,compartment
+105,water,does mulching save water,water15_mulching|water19_sugarcane_water,evaporation
+106,water,water is less than crop needs what to do,water16_deficit_irrigation|water05_critical_stages,critical|sensitive
+107,water,my borewell water is salty,water17_water_quality,salt|EC
+108,water,What does High irrigation need mean in AgriBot?,water18_irrigation_need_model,25%|75%
+109,water,how to save water in sugarcane,water19_sugarcane_water,drip|trash
+110,water,What is watershed development?,water20_watershed,ridge
+111,water,my borewell is drying up,water21_groundwater,recharge
+112,water,why does rice need so much water,water22_rice_water_need,percolation
+113,water,leaves rolling in afternoon heat irrigation,water04_when_to_irrigate|water05_critical_stages,stress|wilting
+114,water,What is ET0?,water01_crop_water_need|water18_irrigation_need_model,reference
+115,climate,What is NICRA?,clim01_nicra|clim23_seed_fodder_banks,Climate Resilient
+116,climate,monsoon is late what should I sow,clim02_delayed_monsoon|clim21_sowing_window,short-duration
+117,climate,rain delayed by a month which crop,clim02_delayed_monsoon|clim03_mandya_plan|clim21_sowing_window,short-duration
+118,climate,contingency plan for Mandya,clim03_mandya_plan,Mandya
+119,climate,drought in Dharwad what to do,clim04_dharwad_plan,Dharwad
+120,climate,Belagavi contingency plan,clim05_belagavi_plan,Belagavi
+121,climate,too much rain in Shivamogga paddy,clim06_shivamogga_plan|clim18_excess_rain,drain
+122,climate,Kalaburagi tur drought,clim07_kalaburagi_plan,pigeonpea
+123,climate,What does deficient rainfall mean?,clim08_imd_rain_categories|clim22_climate_stress_model,20
+124,climate,what is excess rain according to IMD,clim08_imd_rain_categories|clim09_monsoon_terms,excess
+125,climate,how much rain is very heavy rainfall,clim09_monsoon_terms,115.6
+126,climate,crop insurance scheme,clim10_pmfby|clim11_pmfby_claims,PMFBY
+127,climate,how much premium for kharif insurance,clim10_pmfby,2%
+128,climate,my crop was damaged by hailstorm how to claim,clim11_pmfby_claims,72 hours
+129,climate,where can i get weather advisory for farming,clim12_agromet_advisory|clim13_ksndmc,Meghdoot|advisor
+130,climate,Meghdoot app,clim12_agromet_advisory,Meghdoot
+131,climate,karnataka rainfall information helpline,clim13_ksndmc,Varunamitra
+132,climate,drought tolerant varieties,clim14_drought_tolerant_varieties|clim19_climate_smart_agriculture,variet
+133,climate,too hot during rice flowering,clim15_heat_stress_rice,35
+134,climate,heat damage in maize,clim16_heat_stress_maize,35
+135,climate,no rain for 3 weeks crop wilting,clim17_dry_spell|water05_critical_stages|clim03_mandya_plan,protective irrigation|mulching
+136,climate,What is a dry spell?,clim17_dry_spell,2.5 mm
+137,climate,water standing in my maize field,clim18_excess_rain,drain
+138,climate,What is climate-smart agriculture?,clim19_climate_smart_agriculture,three goals
+139,climate,why grow two crops together,clim20_crop_diversification,intercropping
+140,climate,when should i sow kharif crop,clim21_sowing_window|clim02_delayed_monsoon,50 to 60 mm|rain
+141,climate,How does AgriBot rate climate stress?,clim22_climate_stress_model,stress points
+142,climate,seed for resowing after flood,clim23_seed_fodder_banks|clim18_excess_rain,seed
+143,climate,climate change and farming,clim19_climate_smart_agriculture|clim01_nicra,climate
+144,climate,is ragi good for low rain,clim14_drought_tolerant_varieties|soil23_ragi_soil|soil21_crop_suitability,ragi
+145,off-topic,What is the price of gold in Delhi today?,none,
+146,off-topic,Who won the cricket world cup?,none,
+147,off-topic,How do I repair my smartphone screen?,none,
+148,off-topic,how to get a bank loan for a car,none,
+149,off-topic,tomato price in Kolar market today,none,
+150,off-topic,which tractor brand is best,none,
+151,off-topic,how to apply for a passport,none,
+152,off-topic,recipe for ragi mudde,none,
+153,off-topic,best mobile phone under 10000,none,
+154,off-topic,who is the chief minister of Karnataka,none,

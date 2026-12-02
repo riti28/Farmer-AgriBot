@@ -1,0 +1,4 @@
+Title: Soil texture and how much water the soil can hold
+URL: https://www.fao.org/4/r4082e/r4082e03.htm
+Org: FAO Irrigation Water Management training manual: Soil and water
+Soil texture is the share of sand, silt and clay particles in the soil. Sandy soils feel gritty, drain fast and hold little water, so they need light and frequent irrigation. Clay soils feel sticky when wet, hold a lot of water but drain slowly and can become waterlogged. Loam soils, with a balance of sand, silt and clay, are best for most crops. The water a crop can use is the water held between field capacity (after free drainage) and the wilting point. You can feel the soil: if a ball of soil from root depth crumbles and will not hold together, the soil is dry and needs water.

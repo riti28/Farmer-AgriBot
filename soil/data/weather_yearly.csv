@@ -1,0 +1,91 @@
+district,year,rain_mm,temp_c
+Mandya,2015,787.0,24.2
+Mandya,2016,575.5,25.0
+Mandya,2017,1109.0,24.1
+Mandya,2018,750.6,24.2
+Mandya,2019,884.9,24.9
+Mandya,2020,1102.8,24.3
+Mandya,2021,1229.0,23.7
+Mandya,2022,1914.9,23.4
+Mandya,2023,689.0,24.5
+Mandya,2024,957.4,25.1
+Mysuru,2015,790.4,24.0
+Mysuru,2016,522.8,24.9
+Mysuru,2017,967.8,23.8
+Mysuru,2018,744.2,24.1
+Mysuru,2019,985.4,24.5
+Mysuru,2020,895.1,24.2
+Mysuru,2021,1317.0,23.4
+Mysuru,2022,1405.7,23.3
+Mysuru,2023,754.3,24.3
+Mysuru,2024,1055.8,24.6
+Raichur,2015,484.2,27.4
+Raichur,2016,588.9,27.4
+Raichur,2017,649.2,27.1
+Raichur,2018,301.5,27.7
+Raichur,2019,508.6,27.9
+Raichur,2020,979.3,27.0
+Raichur,2021,650.8,26.9
+Raichur,2022,752.7,27.0
+Raichur,2023,476.5,27.9
+Raichur,2024,677.6,27.8
+Dharwad,2015,861.6,25.0
+Dharwad,2016,995.0,25.1
+Dharwad,2017,899.6,25.0
+Dharwad,2018,929.8,25.0
+Dharwad,2019,1594.1,25.1
+Dharwad,2020,1619.6,24.6
+Dharwad,2021,1420.2,24.5
+Dharwad,2022,1252.4,24.4
+Dharwad,2023,887.0,25.5
+Dharwad,2024,1559.4,25.4
+Belagavi,2015,575.7,25.6
+Belagavi,2016,807.0,25.4
+Belagavi,2017,741.1,25.2
+Belagavi,2018,763.9,25.2
+Belagavi,2019,1283.4,25.4
+Belagavi,2020,1245.0,25.0
+Belagavi,2021,1103.2,24.9
+Belagavi,2022,1004.4,24.8
+Belagavi,2023,638.6,25.8
+Belagavi,2024,1277.5,25.6
+Hassan,2015,862.7,23.6
+Hassan,2016,493.2,24.8
+Hassan,2017,838.0,24.0
+Hassan,2018,674.6,24.1
+Hassan,2019,846.4,24.8
+Hassan,2020,1174.6,24.0
+Hassan,2021,1273.7,23.3
+Hassan,2022,1428.1,23.1
+Hassan,2023,591.6,24.5
+Hassan,2024,1092.0,24.9
+Shivamogga,2015,3167.1,25.5
+Shivamogga,2016,2981.2,25.6
+Shivamogga,2017,2592.6,25.7
+Shivamogga,2018,2607.9,25.6
+Shivamogga,2019,3696.4,26.1
+Shivamogga,2020,4611.0,25.7
+Shivamogga,2021,3816.3,25.4
+Shivamogga,2022,3762.5,25.1
+Shivamogga,2023,2722.0,26.0
+Shivamogga,2024,4430.9,26.1
+Kalaburagi,2015,553.7,27.2
+Kalaburagi,2016,869.2,26.5
+Kalaburagi,2017,775.4,26.6
+Kalaburagi,2018,476.0,27.1
+Kalaburagi,2019,666.8,27.3
+Kalaburagi,2020,1193.1,26.4
+Kalaburagi,2021,1111.3,25.9
+Kalaburagi,2022,914.6,26.2
+Kalaburagi,2023,810.1,26.6
+Kalaburagi,2024,987.1,26.8
+Bengaluru Rural,2015,824.4,23.9
+Bengaluru Rural,2016,586.8,24.5
+Bengaluru Rural,2017,1088.1,23.7
+Bengaluru Rural,2018,586.3,24.0
+Bengaluru Rural,2019,818.1,24.6
+Bengaluru Rural,2020,1064.9,23.9
+Bengaluru Rural,2021,1173.9,23.3
+Bengaluru Rural,2022,1530.7,23.1
+Bengaluru Rural,2023,754.3,24.0
+Bengaluru Rural,2024,938.8,24.7

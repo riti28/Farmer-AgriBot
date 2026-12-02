@@ -1,0 +1,4 @@
+Title: Soil pH and crop choice
+URL: https://www.fao.org/land-water/resources/tools/databases/ecocrop/en
+Org: FAO ECOCROP database
+Soil pH tells whether a soil is acidic, neutral or alkaline. Most field crops grow best between pH 6.0 and 7.5, where nutrients are most available. Below pH 5.5 crops can suffer from aluminium toxicity and phosphorus shortage; lime corrects this. Above pH 8.5 the soil is usually sodic and gypsum is needed; iron and zinc also become less available. Sugarcane and cotton tolerate slightly alkaline black soils better than rice or ragi. Check pH on your soil test card before choosing a crop or deciding on lime or gypsum.

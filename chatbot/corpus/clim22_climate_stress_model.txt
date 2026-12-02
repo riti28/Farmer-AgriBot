@@ -1,0 +1,4 @@
+Title: How AgriBot rates climate stress (Low, Medium, High)
+URL: https://imdpune.gov.in/Reports/glossary.pdf
+Org: India Meteorological Department (IMD) categories; ICAR-CRIDA dry spell guidance
+AgriBot compares each crop month with the 1991 to 2020 normal of the same district, using NASA POWER weather. It adds stress points for deficient rain (20% below normal or more), large deficient rain (60% below), large excess rain (60% above), a dry spell of 14 days or more and five or more very hot days above the crop's heat limit. No stress points means Low, one point means Medium and two or more points mean High climate stress. A machine learning model learned these rules from 34 years of weather in nine Karnataka districts. It is a planning guide based on rules, not a forecast; follow IMD and KVK advisories for your area.

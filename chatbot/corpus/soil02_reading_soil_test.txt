@@ -1,0 +1,4 @@
+Title: How to read a soil test report (low, medium, high ratings)
+URL: https://iiss.icar.gov.in/eMagazine/v4i1/12.pdf
+Org: ICAR-Indian Institute of Soil Science (Harit Dhara e-magazine)
+A soil test report rates each nutrient as low, medium or high. Organic carbon below 0.5% is low, 0.5 to 0.75% is medium and above 0.75% is high. Available nitrogen below 280 kg per hectare is low, 280 to 560 is medium and above 560 is high. Available phosphorus below 10 kg per hectare is low, 10 to 25 is medium and above 25 is high. Available potassium below 110 kg per hectare is low, 110 to 280 is medium and above 280 is high. Soil pH between 6.5 and 7.5 is neutral and suits most crops; below 6.5 the soil is acidic and above 7.5 it is alkaline. When a nutrient is low, the recommended fertilizer dose is increased; when it is high, the dose can be reduced. Different states and labs use slightly different limits, so always follow the advice printed on your own card.
