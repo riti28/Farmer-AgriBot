@@ -1,46 +1,43 @@
 """
-Step 4: Train and compare 4 models for IRRIGATION NEED (Low / Medium / High).
-  Dummy baseline, Decision Tree, KNN, Logistic Regression (no neural networks here).
-Each model is a scikit-learn Pipeline: one-hot encode text columns + scale numbers -> model.
-Stratified 80/20 split, random_state=42. The best model by macro-F1 is saved.
+Step 4: Train the deep-learning model for IRRIGATION NEED (Low / Medium / High): an LSTM
+that reads the last 14 days of weather (see model.py).
+
+We compare a Dummy baseline (always the most common class) with two LSTM sizes.
+Stratified 80/20 split, random_state=42. The best LSTM by macro-F1 is exported to ONNX.
+Needs PyTorch for training only:  pip install torch
 
 Outputs: results/results.csv, results/confusion_<model>.png, results/error_analysis.md,
-         models/best_model.joblib
+         models/best_model.onnx, models/preprocess.json
 Run: python train.py
 """
+import json
 import os
-os.environ.setdefault("LOKY_MAX_CPU_COUNT", "1")   # hides a harmless Windows warning from KNN
-import joblib
+import re
 import matplotlib
 matplotlib.use("Agg")                     # save plots to files, no window
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.dummy import DummyClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, f1_score,
                              precision_score, recall_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.tree import DecisionTreeClassifier
+from make_dataset import CROPS, STAGES, add_daily_features, day_sequences
+from model import WaterLSTM, export_onnx, fit, predict_proba
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = "water_data.csv"
 TARGET = "irrigation_need"
 CLASSES = ["Low", "Medium", "High"]
-TEXT_COLS = ["crop", "crop_stage"]
-NUMBER_COLS = ["tmax", "tmin", "humidity", "wind", "radiation", "rain_mm", "rain_prev_week",
-               "et0_mm", "vpd_kpa", "dry_days"]
 SHOW_COLS = ["district", "year", "week", "crop", "crop_stage", "rain_mm", "etc_mm"]   # in error table
+MODELS = {"LSTM (16 memory cells)": {"hidden": 16}, "LSTM (32 memory cells)": {"hidden": 32}}
 
-MODELS = {
-    "Dummy (most frequent)": DummyClassifier(strategy="most_frequent"),
-    "Decision Tree": DecisionTreeClassifier(max_depth=10, min_samples_leaf=5, random_state=42),
-    "KNN (k=15)": KNeighborsClassifier(n_neighbors=15),
-    "Logistic Regression": LogisticRegression(max_iter=3000),
-}
+
+def one_hot(values, options):
+    return np.array([[1.0 if v == o else 0.0 for o in options] for v in values], dtype="float32")
+
+
+def static_inputs(table):
+    """Crop and crop stage as 0/1 columns (the same order is used in predict.py)."""
+    return np.hstack([one_hot(table["crop"], list(CROPS)), one_hot(table["crop_stage"], STAGES)])
 
 
 def near_threshold(row):
@@ -49,58 +46,70 @@ def near_threshold(row):
     return abs(cover - 0.75) < 0.1 or abs(cover - 0.25) < 0.1
 
 
-def make_pipeline(model):
-    prepare = ColumnTransformer([("text", OneHotEncoder(handle_unknown="ignore"), TEXT_COLS),
-                                 ("numbers", StandardScaler(), NUMBER_COLS)])
-    return Pipeline([("prepare", prepare), ("model", model)])
-
-
 def reason(row):
     if row[TARGET] != row["rule_label"]:
         return f"noisy label (rule says {row['rule_label']})"
-    if near_threshold(row):
-        return "near a class cut-off"
-    return "model mistake"
+    return "near a class cut-off" if near_threshold(row) else "model mistake"
+
+
+def score(name, y_true, proba):
+    pred = np.array(CLASSES)[proba.argmax(axis=1)]
+    ConfusionMatrixDisplay.from_predictions(y_true, pred, labels=CLASSES, cmap="Greens")
+    plt.title(name)
+    slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")      # "CNN (16 filters)" -> "cnn_16_filters"
+    plt.savefig(os.path.join(HERE, "results", f"confusion_{slug}.png"), dpi=110, bbox_inches="tight")
+    plt.close()
+    return {"model": name, "accuracy": accuracy_score(y_true, pred),
+            "precision_macro": precision_score(y_true, pred, average="macro", zero_division=0),
+            "recall_macro": recall_score(y_true, pred, average="macro"),
+            "macro_f1": f1_score(y_true, pred, average="macro"),
+            "roc_auc_ovr": roc_auc_score(y_true, proba[:, [CLASSES.index(c) for c in sorted(CLASSES)]],
+                                         multi_class="ovr", labels=sorted(CLASSES))}, pred
 
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     os.makedirs(os.path.join(HERE, "models"), exist_ok=True)
-    data = pd.read_csv(os.path.join(HERE, "data", DATA_FILE))
-    X, y = data[TEXT_COLS + NUMBER_COLS], data[TARGET]
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+    data = pd.read_csv(os.path.join(HERE, "data", "water_data.csv"))
+    daily = add_daily_features(pd.read_csv(os.path.join(HERE, "data", "weather_daily.csv")))
+    days = day_sequences(daily, data)                       # (rows, 14 days, 8 values)
+    static = static_inputs(data)
+    y = data[TARGET].map(CLASSES.index).to_numpy()
 
-    results, fitted = [], {}
-    for name, model in MODELS.items():
-        pipe = make_pipeline(model).fit(X_train, y_train)
-        pred = pipe.predict(X_test)
-        proba = pipe.predict_proba(X_test)
-        results.append({
-            "model": name,
-            "accuracy": accuracy_score(y_test, pred),
-            "precision_macro": precision_score(y_test, pred, average="macro", zero_division=0),
-            "recall_macro": recall_score(y_test, pred, average="macro"),
-            "macro_f1": f1_score(y_test, pred, average="macro"),
-            "roc_auc_ovr": roc_auc_score(y_test, proba, multi_class="ovr", labels=pipe.classes_),
-        })
-        fitted[name] = pipe
-        ConfusionMatrixDisplay.from_predictions(y_test, pred, labels=CLASSES, cmap="Greens")
-        plt.title(name)
-        plt.savefig(os.path.join(HERE, "results", f"confusion_{name.split(' (')[0].replace(' ', '_').lower()}.png"),
-                    dpi=110, bbox_inches="tight")
-        plt.close()
+    train_idx, test_idx = train_test_split(np.arange(len(data)), test_size=0.2, stratify=y, random_state=42)
+    # Scale each daily weather value with the TRAINING mean and spread (no test data leaks in)
+    mean = days[train_idx].mean(axis=(0, 1))
+    std = days[train_idx].std(axis=(0, 1))
+    days = ((days - mean) / std).astype("float32")
+    y_test = data[TARGET].to_numpy()[test_idx]
+
+    # Dummy baseline: always predict the most common training class
+    most_common = np.bincount(y[train_idx]).argmax()
+    dummy = np.zeros((len(test_idx), 3), dtype="float32")
+    dummy[:, most_common] = 1
+    results, preds = [], {}
+    row, preds["Dummy (most frequent)"] = score("Dummy (most frequent)", y_test, dummy)
+    results.append(row)
+
+    nets = {}
+    for name, size in MODELS.items():
+        net = fit(WaterLSTM(days.shape[2], static.shape[1], **size), days[train_idx], static[train_idx], y[train_idx])
+        row, preds[name] = score(name, y_test, predict_proba(net, days[test_idx], static[test_idx]))
+        results.append(row)
+        nets[name] = net
 
     table = pd.DataFrame(results).round(3)
     table.to_csv(os.path.join(HERE, "results", "results.csv"), index=False)
     print(table.to_string(index=False))
-
-    best = table.sort_values("macro_f1", ascending=False).iloc[0]["model"]
-    joblib.dump(fitted[best], os.path.join(HERE, "models", "best_model.joblib"))
+    best = table[table["model"] != "Dummy (most frequent)"].sort_values("macro_f1", ascending=False).iloc[0]["model"]
+    export_onnx(nets[best], days, static, os.path.join(HERE, "models", "best_model.onnx"))
+    json.dump({"model": best, "classes": CLASSES, "day_mean": mean.tolist(), "day_std": std.tolist()},
+              open(os.path.join(HERE, "models", "preprocess.json"), "w"), indent=1)
     print("Best model (macro-F1):", best)
 
     # Error analysis: which test rows did the best model get wrong, and why?
-    test = data.loc[X_test.index].copy()
-    test["predicted"] = fitted[best].predict(X_test)
+    test = data.iloc[test_idx].copy()
+    test["predicted"] = preds[best]
     wrong = test[test["predicted"] != test[TARGET]].copy()
     wrong["reason"] = wrong.apply(reason, axis=1)
     counts = wrong["reason"].str.replace(r" \(rule says .*\)", "", regex=True).value_counts()

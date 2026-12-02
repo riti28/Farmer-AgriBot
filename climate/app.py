@@ -1,8 +1,8 @@
 """
 Step 6: Streamlit app for CLIMATE RESILIENCE with 2 tabs.
-  Tab 1 "Climate Stress Predictor": crop + month + rain/heat/dry-spell numbers (typed in, or the
-        latest 30 days of real NASA POWER weather for a district, compared with the 1991-2020 normal)
-        -> Low/Medium/High, confidence, resilient practices from our notes
+  Tab 1 "Climate Stress Predictor": crop + the daily weather of a month (the latest 30 days from
+        NASA POWER, or a past month), compared with the 1991-2020 normal -> CNN -> Low/Medium/High,
+        confidence, resilient practices from our notes
   Tab 2 "Ask AgriBot": the shared chatbot (answers only from our notes, with citations)
 
 Run (from the repo root): streamlit run climate/app.py
@@ -35,47 +35,54 @@ def tip_query(crop, rain_dev, dry_spell, heat_days, normal_rain):
 
 
 def predictor_tab(lang):
-    """The climate-stress predictor (also used by the integrated app)."""
+    """The climate-stress predictor (also used by the integrated app).
+    The CNN reads the daily rain and max temperature of a month: the latest 30 days or a past month."""
     c1, c2 = st.columns(2)
-    crop = c1.selectbox(t("Crop", lang), list(predict.CROPS), format_func=lambda v: pretty(v, lang), key="c_crop")
-    district = c2.selectbox(t("District", lang), list(predict.DISTRICTS), format_func=lambda v: t(v, lang), key="c_district")
+    crop = c1.selectbox("Crop", list(predict.CROPS), format_func=lambda v: pretty(v, lang), key="c_crop")
+    district = c2.selectbox("District", list(predict.DISTRICTS), key="c_district")
 
-    if "climate_inputs" not in st.session_state:   # a normal July in Mandya to start with
-        st.session_state.climate_inputs = {"month": 7, "rain_mm": 90.0, "rainy_days": 9, "max_dry_spell": 6,
-                                           "tmax_mean": 28.0, "heat_days": 0, **predict.normals("Mandya", 7)}
-    if st.button(t("Load live data for this district", lang) + " (NASA POWER, last 30 days)", key="c_load"):
-        try:
-            st.session_state.climate_inputs = predict.latest_month(district, crop)
-            st.success(f"{t('Live data loaded', lang)}: {st.session_state.climate_inputs['from']} → "
-                       f"{st.session_state.climate_inputs['to']}")
-        except Exception as error:  # e.g. no internet
-            st.error(f"{t('Could not load live data', lang)}: {error}")
+    source = st.radio("Weather", ["Latest 30 days (NASA POWER, live)", "A past month (1991-2024 data)"],
+                      horizontal=True, key="c_source")
+    if source.startswith("A past"):
+        c1, c2 = st.columns(2)
+        year = c1.selectbox("Year", list(range(2024, 1990, -1)), key="c_year")
+        month = c2.selectbox("Month", range(1, 13), index=6, format_func=lambda m: calendar.month_name[m], key="c_month")
+        days = predict.past_month(district, year, month)
+    else:
+        if st.button("Load the latest 30 days for this district", key="c_load"):
+            try:
+                st.session_state.climate_days = (district, predict.latest_days(district))
+            except Exception as error:  # e.g. no internet
+                st.error(f"Could not load live data: {error}")
+        saved = st.session_state.get("climate_days")
+        days = saved[1] if saved and saved[0] == district else None
+        if days is None:
+            st.info("Click the button to load the latest weather.")
+            return
+        month = int(pd.Timestamp(days["date"].iloc[-1]).month)    # compared with this month's normal
 
-    v = st.session_state.climate_inputs
-    c1, c2, c3, c4 = st.columns(4)
-    month = c1.selectbox(t("Month", lang), range(1, 13), index=int(v["month"]) - 1,
-                         format_func=lambda m: calendar.month_name[m], key="c_month")
-    normal = predict.normals(district, month)
-    rain = c2.number_input(t("Rain this month (mm)", lang), 0.0, 2000.0, float(v["rain_mm"]))
-    rainy_days = c3.number_input(t("Rainy days", lang), 0, 31, int(v["rainy_days"]))
-    dry_spell = c4.number_input(t("Longest dry spell (days)", lang), 0, 31, int(v["max_dry_spell"]))
-    c1, c2, c3, c4 = st.columns(4)
-    tmax = c1.number_input(t("Mean max temperature (°C)", lang), 15.0, 48.0, float(v["tmax_mean"]))
-    heat_days = c2.number_input(t("Hot days above the crop's limit", lang) + f" (≥{predict.CROPS[crop]['heat_c']} °C)",
-                                0, 31, int(v["heat_days"]))
-    c3.metric(t("Normal rain (mm)", lang), normal["normal_rain_mm"])
-    c4.metric(t("Normal max temperature (°C)", lang), normal["normal_tmax"])
+    heat = predict.CROPS[crop]["heat_c"]
+    st.caption(f"Weather from {pd.Timestamp(days['date'].iloc[0]).date()} to {pd.Timestamp(days['date'].iloc[-1]).date()}, "
+               f"compared with the 1991-2020 normal for {calendar.month_name[month]}")
+    st.bar_chart(days.set_index("date")[["PRECTOTCORR"]].rename(columns={"PRECTOTCORR": "rain (mm/day)"}))
+    st.line_chart(days.set_index("date")[["T2M_MAX"]].assign(limit=heat)
+                  .rename(columns={"T2M_MAX": "max temperature (°C)", "limit": f"{crop} heat limit"}))
     if month not in predict.CROPS[crop]["months"]:
         st.info("This crop is not usually in the field in this month in Karnataka, so the result is less reliable.")
 
-    if st.button(t("Predict", lang), type="primary", key="c_predict"):
-        label, confidence, probs, rain_dev = predict.climate_stress(
-            crop, month, rain, normal["normal_rain_mm"], rainy_days, dry_spell, tmax, normal["normal_tmax"], heat_days)
-        st.subheader(f"{t('Climate stress', lang)}: :{COLOUR[label]}[{t(label, lang)}]")
-        st.write(f"{t('Model confidence', lang)}: **{confidence:.0%}** · rain {rain_dev:+d}% vs the 1991-2020 normal")
-        st.caption(t("Probability of each class", lang))
+    if st.button("Predict", type="primary", key="c_predict"):
+        label, confidence, probs, s = predict.climate_stress(crop, district, month, days["PRECTOTCORR"], days["T2M_MAX"])
+        st.subheader(f"Climate stress: :{COLOUR[label]}[{label}]")
+        st.write(f"Model confidence (CNN neural network): **{confidence:.0%}**")
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Rain vs normal", f"{s['rain_dev_pct']:+d}%", f"{s['rain_mm']} mm (normal {s['normal_rain_mm']})",
+                  delta_color="off")
+        c2.metric("Longest dry spell", f"{s['max_dry_spell']} days")
+        c3.metric(f"Hot days (≥{heat} °C)", s["heat_days"])
+        c4.metric("Rainy days", s["rainy_days"])
+        st.caption("Probability of each class")
         st.bar_chart(pd.Series(probs).reindex(["Low", "Medium", "High"]))
-        show_tips(tip_query(crop, rain_dev, dry_spell, heat_days, normal["normal_rain_mm"]), lang)
+        show_tips(tip_query(crop, s["rain_dev_pct"], s["max_dry_spell"], s["heat_days"], s["normal_rain_mm"]), lang)
 
 
 def main():

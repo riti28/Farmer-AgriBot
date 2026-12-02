@@ -1,0 +1,8 @@
+{
+ "model": "CNN (32 filters, 7-day window)",
+ "classes": [
+  "Low",
+  "Medium",
+  "High"
+ ]
+}

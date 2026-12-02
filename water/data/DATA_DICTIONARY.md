@@ -47,6 +47,12 @@ lies inside its district. NASA POWER data are on a ~0.5 degree grid, so one poin
 water demand (FAO-56). VPD is the main driver of how fast leaves lose water. Dry days and last week's rain tell
 how evenly the rain fell and whether the soil is still wet, which weekly totals alone hide.
 
+## What the LSTM actually reads
+For every row of `water_data.csv` the model reads the **14 daily rows** (previous week + this week) from
+`weather_daily.csv` with 8 values per day: T2M_MAX, T2M_MIN, RH2M, WS2M, ALLSKY_SFC_SW_DWN, PRECTOTCORR and the
+engineered daily **et0** and **vpd** (built by `make_dataset.day_sequences`), plus crop and crop stage (one-hot).
+The weekly columns above are used for the labels, the EDA and the error analysis.
+
 ## Crop calendar and Kc (FAO-56 Table 12)
 | Crop | Kc ini / mid / end | Season | Sowing week |
 |---|---|---|---|

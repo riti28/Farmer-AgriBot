@@ -21,21 +21,28 @@ too much wastes scarce borewell and canal water. We predict the **irrigation nee
 5. **rain_cover = effective rain / ETc**. If rain covers >= 75% -> Low need; 25-75% -> Medium; < 25% -> High.
 
 ## 4. Feature engineering (why each feature)
-| Feature | Why it helps |
+The model reads **14 days** (last week + this week), each day with 8 values:
+| Daily value | Why it helps |
 |---|---|
-| `et0_mm` | One number that sums up the weather's "drying power" (FAO-56) |
-| `vpd_kpa` | Vapour pressure deficit: how dry the air is; leaves lose water faster in dry air |
-| `dry_days` | 30 mm in one storm is less useful than 5 mm on 6 days; counts rainless days |
-| `rain_prev_week` | Rain last week may still be in the soil |
-| `crop`, `crop_stage` | Give the model the crop coefficient indirectly |
+| max/min temperature, humidity, wind, sunshine, rain | the raw weather from NASA POWER |
+| `et0` (engineered) | the day's "drying power" of the weather, FAO-56 Penman-Monteith |
+| `vpd` (engineered) | vapour pressure deficit: how dry the air is; leaves lose water faster in dry air |
+Plus **crop** and **crop stage** as 0/1 columns (they give the model the crop coefficient indirectly).
+Reading days instead of weekly totals lets the model see *how* the rain fell (one storm or many showers) and
+whether last week was wet (water may still be in the soil).
 
-## 5. Models
-All models are scikit-learn **Pipelines**: `OneHotEncoder` turns text (crop, stage) into 0/1 columns, `StandardScaler`
-puts numbers on the same scale (KNN and Logistic Regression need this), then the model.
-- **Dummy**: always says the most common class. Any real model must beat it.
-- **Decision Tree**: a flow chart of yes/no questions ("is rain < 12 mm?"). Easy to explain.
-- **KNN**: looks at the 15 most similar weeks in the training data and takes a vote.
-- **Logistic Regression**: a weighted sum of features turned into probabilities; draws straight-line boundaries.
+## 5. The model: an LSTM neural network (deep learning)
+Each part of Farmer AgriBot uses a different neural network: IPM an MLP, Soil a Transformer, Water an **LSTM**,
+Climate a CNN.
+- An **LSTM** (Long Short-Term Memory) is a *recurrent* network: it reads the 14 days **one at a time** and keeps a
+  "memory" (16 or 32 numbers). Gates inside the LSTM decide what to remember (a big rain) and what to forget.
+- After day 14 the memory is joined with the crop and stage and passed through a small dense layer -> 3 scores ->
+  softmax -> probabilities of Low / Medium / High.
+- Training (`model.py`, PyTorch): Adam optimiser, cross-entropy loss, mini-batches of 64, 40 passes; 10% of the
+  training rows are kept aside and the weights with the lowest validation loss are kept (early stopping idea).
+- Each daily value is scaled with the training mean and spread (the same numbers are saved in `preprocess.json`).
+- The trained network is exported to **ONNX**, so the app runs it with `onnxruntime` and does not need PyTorch.
+- We compare a **Dummy** baseline (always the most common class) and two LSTM sizes (16 and 32 memory cells).
 We split 80% train / 20% test, **stratified** (same class mix in both) with `random_state=42`.
 
 ## 6. Metrics
@@ -45,10 +52,10 @@ We split 80% train / 20% test, **stratified** (same class mix in both) with `ran
 - **ROC-AUC (one-vs-rest)**: how well the model's probabilities rank one class above the others (0.5 = guessing, 1 = perfect).
 - **Confusion matrix**: a table of real vs predicted class; the diagonal is correct.
 
-## 7. Why the Decision Tree wins
-The rule is a **ratio** (rain / need) with sharp cut-offs. A tree can make sharp cut-offs and combine features
-("rain < X **and** ET0 > Y"). Logistic regression can only draw straight lines, so it misses the ratio shape.
-With 10% random label noise, about 90% accuracy is the best any model can get.
+## 7. Why an LSTM fits this problem
+Water need depends on **how weather adds up over days** (7 days of ET0 against 7 days of rain). An LSTM is built for
+sequences: its memory can add up rain and drying power day by day. The smaller LSTM (16 cells) is as good as the
+bigger one, so we keep the smaller, faster model. With 10% random label noise, about 90% accuracy is the ceiling.
 
 ## 8. Error analysis
 `results/error_analysis.md` lists wrong test predictions with a reason: most are **noisy labels** (the model was
@@ -66,11 +73,11 @@ right by the rule, but the label was randomly changed), then weeks **near a cut-
 5. How were the Low / Medium / High labels made? Why is that a limitation?
 6. Why did you add 10% label noise?
 7. Name three engineered features and why each helps.
-8. Why do KNN and Logistic Regression need scaling but a Decision Tree does not?
+8. What is an LSTM and how is it different from an MLP?
 9. What does stratified splitting do?
 10. Why report macro-F1 and not only accuracy?
 11. What does ROC-AUC one-vs-rest mean for 3 classes?
-12. Why did the Decision Tree beat Logistic Regression here?
+12. Why did you export the network to ONNX? What does the app need to run it?
 13. What is the most common reason for errors in your error analysis?
-14. How does the app get live weather, and what happens with no internet?
+14. How does the app get 14 days of live weather, and what can you do with no internet (past weeks)?
 15. Which water-saving practices does the app suggest for rice, and where do they come from?

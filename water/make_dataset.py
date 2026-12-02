@@ -83,17 +83,27 @@ def need_class(rain_cover):
     return "High"
 
 
-def weekly_weather(daily):
-    """Daily rows -> weekly rows (week 1-52 of each year) with ET0 and extra features."""
+DAY_COLS = ["T2M_MAX", "T2M_MIN", "RH2M", "WS2M", "ALLSKY_SFC_SW_DWN", "PRECTOTCORR", "et0", "vpd"]
+
+
+def add_daily_features(daily):
+    """Add daily ET0 and VPD (engineered features) and the week number 1-52.
+    Day 365 (and 366) is dropped so that every week has exactly 7 days."""
     daily = daily.copy()
     daily["date"] = pd.to_datetime(daily["date"])
+    daily = daily[daily["date"].dt.day_of_year <= 364]
     daily["et0"] = et0_fao56(daily["T2M_MAX"], daily["T2M_MIN"], daily["RH2M"], daily["WS2M"],
                              daily["ALLSKY_SFC_SW_DWN"], daily["lat"], daily["elevation_m"],
                              daily["date"].dt.day_of_year)
     daily["vpd"] = sat_vp((daily["T2M_MAX"] + daily["T2M_MIN"]) / 2) * (1 - daily["RH2M"] / 100)
     daily["dry_day"] = (daily["PRECTOTCORR"] < 1).astype(int)
     daily["year"] = daily["date"].dt.year
-    daily["week"] = ((daily["date"].dt.day_of_year - 1) // 7 + 1).clip(upper=52)
+    daily["week"] = (daily["date"].dt.day_of_year - 1) // 7 + 1
+    return daily
+
+
+def weekly_weather(daily):
+    """Daily rows (with add_daily_features) -> one row per district, year and week."""
     weekly = daily.groupby(["district", "year", "week"]).agg(
         tmax=("T2M_MAX", "mean"), tmin=("T2M_MIN", "mean"), humidity=("RH2M", "mean"),
         wind=("WS2M", "mean"), radiation=("ALLSKY_SFC_SW_DWN", "mean"),
@@ -103,8 +113,20 @@ def weekly_weather(daily):
     return weekly.round(2)
 
 
+def day_sequences(daily, rows):
+    """The LSTM input: for every row (district, year, week) the 14 daily values of the previous
+    week + this week, with the 8 DAY_COLS each -> array of shape (rows, 14, 8)."""
+    weeks = {key: part[DAY_COLS].to_numpy(dtype="float32")
+             for key, part in daily.groupby(["district", "year", "week"])}
+    out = []
+    for district, year, week in zip(rows["district"], rows["year"], rows["week"]):
+        before = (district, year, week - 1) if week > 1 else (district, year - 1, 52)
+        out.append(np.vstack([weeks[before], weeks[(district, year, week)]]))
+    return np.stack(out)
+
+
 if __name__ == "__main__":
-    daily = pd.read_csv(os.path.join(HERE, "data", "weather_daily.csv"))
+    daily = add_daily_features(pd.read_csv(os.path.join(HERE, "data", "weather_daily.csv")))
     weekly = weekly_weather(daily)
     by_key = weekly.set_index(["district", "year", "week"])
 
