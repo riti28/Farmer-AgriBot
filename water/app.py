@@ -16,7 +16,10 @@ sys.path.insert(0, os.path.dirname(HERE))   # repo root, so "chatbot" can be imp
 sys.path.insert(0, HERE)                    # this folder, so "predict" can be imported
 from chatbot.chat_ui import chat_tab, show_disclaimer, show_tips
 from chatbot.kannada import pretty, t
-import predict
+from chatbot.modules import fresh_import
+
+# this folder's code; imported again automatically after a git push changes it
+predict = fresh_import(HERE, ["fetch_data", "make_dataset", "predict"])
 
 COLOUR = {"Low": "green", "Medium": "orange", "High": "red"}
 TIP_QUERY = {"rice": "save water in paddy alternate wetting and drying",
