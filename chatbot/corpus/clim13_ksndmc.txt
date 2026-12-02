@@ -1,0 +1,4 @@
+Title: Karnataka weather information: KSNDMC and Varunamitra
+URL: https://ksndmc.org/
+Org: Karnataka State Natural Disaster Monitoring Centre (KSNDMC)
+The Karnataka State Natural Disaster Monitoring Centre runs a network of automatic weather stations and rain gauges across the state. It publishes daily rainfall, drought and weather information for taluks and hoblis. Farmers can get local weather forecasts and rainfall information through its Varunamitra helpline and website. Drought monitoring by KSNDMC is used by the state when declaring drought-affected taluks.

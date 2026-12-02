@@ -1,0 +1,4 @@
+Title: When and how much to irrigate (irrigation scheduling)
+URL: https://www.fao.org/4/t7202e/t7202e06.htm
+Org: FAO Irrigation Water Management training manual 4: Irrigation scheduling
+Irrigation scheduling means deciding when to irrigate and how much water to give. Irrigate before the crop shows stress such as leaf rolling or wilting in the morning. On sandy soils give small amounts often; on clay soils give larger amounts less often because they hold more water. Give more frequent irrigation in hot, dry and windy weather when ET0 is high. Check soil moisture at root depth by feel or with a simple tool before irrigating. Stop irrigating some days before harvest, as the crop needs little water when it is maturing.

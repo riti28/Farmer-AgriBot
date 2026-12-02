@@ -1,0 +1,4 @@
+Title: Where AgriBot's soil data come from (SoilGrids)
+URL: https://www.isric.org/explore/soilgrids
+Org: ISRIC - World Soil Information
+SoilGrids is a free global map of soil properties made by ISRIC using thousands of soil profiles and machine learning. It gives estimates of pH, organic carbon, nitrogen, sand, silt, clay and other properties at 250 m resolution for several depths. These are predictions, not measurements of your own field, and they can be wrong by a large margin. In Indian croplands SoilGrids often shows more organic carbon than lab tests find. Use SoilGrids values only as a first guide and always trust a real soil test of your field, such as the Soil Health Card, when you have one.

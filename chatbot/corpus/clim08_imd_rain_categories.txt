@@ -1,0 +1,4 @@
+Title: Rainfall terms used by IMD: normal, deficient, excess
+URL: https://imdpune.gov.in/Reports/glossary.pdf
+Org: India Meteorological Department (IMD): Glossary
+IMD compares the rain received with the long-term normal for that place and period. If rain is within 19% above or below normal, it is called normal. Rain 20% or more above normal is called excess, and 60% or more above normal is large excess. Rain 20 to 59% below normal is deficient, and 60 to 99% below normal is large deficient (scanty). No rain at all is called no rain. AgriBot's climate stress score uses these IMD categories to compare each month with the 1991 to 2020 normal.
