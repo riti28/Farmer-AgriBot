@@ -34,7 +34,7 @@ The data, model and results are already committed, so you can jump straight to s
 |---|---|---|---|
 | 1 | `python fetch_data.py` | Downloads 2015-2024 daily weather for 16 sites on 5 continents from NASA POWER, makes it weekly | `data/weather_raw.csv` |
 | 2 | `python make_dataset.py` | Labels each crop-week Low/Medium/High with published thresholds, adds 10% noise | `data/pest_data.csv` |
-| 3 | `python train.py` | Trains a dummy baseline and 2 neural networks, tests on unseen sites, saves the best | `results/`, `models/best_model.joblib` |
+| 3 | `python train.py` (~5 min) | Picks the improved network by 5-fold cross-validation on the training set, compares it with the dummy baseline and the 2 old networks, tests on unseen sites, saves the best | `results/`, `models/best_model.joblib` |
 | 4 | `python rag.py "your question"` | Asks the RAG assistant from the command line (first run builds `models/chunk_embeddings.npz`) | printed answer |
 | 5 | `python eval.py` | OLD vs NEW search on 2 question sets (58 questions) | `eval/results.md` |
 | 6 | `streamlit run app.py` | Opens the web app | browser |
@@ -44,15 +44,36 @@ The data, model and results are already committed, so you can jump straight to s
 
 **Pest risk model** (stratified 80/20 split, 3,740 rows; `results/results.csv`):
 
-| Model | Accuracy | Macro-F1 |
-|---|---|---|
-| Dummy baseline (always "Low") | 0.531 | 0.231 |
-| Neural net (1 hidden layer, 32 neurons) | 0.757 | 0.711 |
-| **Deep neural net (64-32-16 neurons)** | **0.805** | **0.771** |
-| Deep neural net, tested on 3 never-seen sites (Can Tho, Lubbock, Soroti) | 0.686 | 0.669 |
+| Model | Accuracy | Precision | Recall | Macro-F1 | ROC-AUC (OvR) |
+|---|---|---|---|---|---|
+| Dummy baseline (always "Low") | 0.531 | 0.177 | 0.333 | 0.231 | 0.500 |
+| Neural net (1 hidden layer, 32 neurons) - old | 0.757 | 0.718 | 0.705 | 0.711 | 0.854 |
+| Deep neural net (64-32-16, early stopping) - old best | 0.805 | 0.788 | 0.759 | 0.771 | 0.870 |
+| **Improved neural net: soft-voting ensemble of 5 MLPs 64-32-16, alpha 0.001** | **0.840** | **0.819** | **0.807** | **0.813** | **0.876** |
+| Improved neural net, tested on 3 never-seen sites (Can Tho, Lubbock, Soroti) | 0.738 | 0.725 | 0.760 | 0.730 | 0.858 |
 
-With 10% random label noise, about 0.90 accuracy is the best any model could reach.
-Confusion matrices: `results/confusion_*.png`.
+Precision and recall are macro averages. Confusion matrices: `results/confusion_*.png`.
+
+**How the improved network was chosen (no peeking at the test set).** 5-fold stratified cross-validation on the
+training set only (`results/cv_results.csv`):
+
+| Candidate (all trained to the end, no early stopping) | CV accuracy |
+|---|---|
+| MLP 64-32-16, alpha 0.001 | 0.854 +/- 0.010 |
+| MLP 128-64-32, alpha 0.0001 | 0.851 +/- 0.006 |
+| MLP 128-64-32, alpha 0.001 | 0.850 +/- 0.014 |
+| MLP 128-64-32, alpha 0.01 | 0.849 +/- 0.005 |
+| MLP 256-128-64, alpha 0.001 | 0.837 +/- 0.014 |
+| **Ensemble of 5 x MLP 64-32-16, alpha 0.001 (different seeds, probabilities averaged)** | **0.858 +/- 0.008** |
+
+The ensemble had the best CV score, so it was chosen and then tested once. **Honest result: 0.840 test accuracy,
+below our 0.85 goal** (CV 0.858). The small gap between CV and test is normal variation on 748 test rows.
+
+**The ceiling.** We recomputed the noise-free rule label for every test row. It equals the (noisy) label on only
+**87.2%** of test rows, because 10% of labels were flipped at random before training (and a few rule labels sit right
+on a threshold). On a flipped row the "correct" answer is a random coin toss that no model can predict, so **87.2% is
+the best accuracy any model could honestly get** on this test set. The improved network reaches 0.840 / 0.872 =
+**96.4% of the ceiling**. 100% is impossible: it would mean predicting the random noise itself.
 
 **Ask IPM: OLD (TF-IDF) vs NEW (hybrid)** (`eval/results.md`, no LLM used):
 
