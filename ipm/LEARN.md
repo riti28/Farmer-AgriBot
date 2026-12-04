@@ -31,7 +31,7 @@ NASA POWER weather ──> fetch_data.py ──> weather_raw.csv
 |---|---|
 | `fetch_data.py` | Calls the free NASA POWER API for 16 towns (India, Philippines, Vietnam, Zambia, Brazil, USA, Pakistan, Australia, Uganda, Nepal), 2015-2024. Averages daily temperature and humidity per week and adds up the rain. Also has `fetch_daily()`, reused by the app to get live weather for any latitude/longitude. |
 | `make_dataset.py` | Holds `THRESHOLDS` (one readable dict, one entry per pest, each with its paper citation) and `CROP_CALENDAR` (which site grows which crop and the sowing week). For every crop-week it checks the rules: all met = High, one missed = Medium, more missed = Low. Adds 10% label noise. |
-| `train.py` | Splits data 80/20 keeping the same Low/Medium/High mix (stratified). Turns text columns into 0/1 columns (one-hot) and scales numbers. Trains a dummy baseline, a 1-layer neural net and a 3-layer "deep" neural net (scikit-learn `MLPClassifier`). Prints accuracy and macro-F1, saves confusion matrix pictures, re-tests the best model on 3 sites it never saw, and saves the best model. |
+| `train.py` | Splits data 80/20 keeping the same Low/Medium/High mix (stratified). Turns text columns into 0/1 columns (one-hot) and scales numbers. Trains a dummy baseline, the 2 old neural nets and an **improved** network chosen by 5-fold cross-validation on the training set only (scikit-learn `MLPClassifier`; the winner is a soft-voting ensemble of 5 MLPs). Prints accuracy, precision, recall, macro-F1 and ROC-AUC, saves confusion matrix pictures, computes the noise ceiling, re-tests the best model on 3 sites it never saw, and saves the best model. |
 | `predict.py` | Loads the saved model. `predict_risk()` gives risk + confidence. `latest_week_weather()` gets the last 7 days of real weather for any point on Earth. `ipm_tips()` searches the notes for the crop's pests. |
 | `rag.py` | Reads the notes and cuts each into 3-sentence chunks. Adds synonyms to the question (`SYNONYMS`: "worms" → "larvae caterpillar"). Scores every chunk with **hybrid search** = 0.7 × embedding similarity (meaning) + 0.3 × TF-IDF similarity (words). Chunk embeddings are saved in `models/chunk_embeddings.npz` and rebuilt only when the notes change. From the top-3 chunks it keeps the 2-4 sentences closest to the question, tagged [1] [2] [3]. Best score below 0.47 → "Not in my documents" + 3 suggested topics. If a `GROQ_API_KEY` exists, `ask_llm()` lets an LLM write the answer only from the passages; otherwise (or if it fails) the free sentence answer is used. |
 | `eval.py` | Runs 2 question sets (30 note-style + 28 everyday farmer questions) through the OLD TF-IDF search and the NEW hybrid search. **Hit@3** = was a correct note in the top 3? **Answered** = did it avoid "Not in my documents"? **Grounded** = did the answer cite a correct note *and* contain the key fact (or correctly refuse off-topic questions)? Also prints a threshold table. Writes `eval/results.md`. |
@@ -75,6 +75,18 @@ NASA POWER weather ──> fetch_data.py ──> weather_raw.csv
 6. Click **Advanced settings** → Python version **3.13** (3.12 also works) → **Save**.
 7. Click **Deploy**. The first build takes a few minutes. Streamlit Cloud installs `ipm/requirements.txt` automatically.
 8. If you are not an owner of `riti28/Farmer-AgriBot`, ask the owner to deploy, or fork the repo and deploy your fork.
+
+## The improved model and the ceiling
+- **Cross-validation (CV)**: the training set is cut into 5 parts; each network is trained on 4 parts and scored on
+  the 5th, 5 times. The average score picks the settings. The test set is used only once at the end, so the test
+  score is an honest estimate.
+- **alpha**: a small penalty on big weights (L2 regularisation) so the network does not memorise noise.
+- **No early stopping**: the improved networks train on all training rows until they stop improving (max 3000 passes).
+- **Soft-voting ensemble**: 5 copies of the same network with different random starting weights; their
+  probabilities are averaged. Their mistakes partly cancel out, so the ensemble is a little better (CV 0.858 vs 0.854).
+- **Result**: test accuracy 0.840 (old best 0.805), macro-F1 0.813 (old 0.771). This is honestly below 0.85.
+- **Ceiling**: the noise-free rule label matches the noisy label on 87.2% of test rows. No model can beat that,
+  because 10% of labels were changed at random. 0.840 is 96.4% of the ceiling.
 
 ## 15 likely viva questions (with answers)
 
@@ -130,3 +142,12 @@ NASA POWER weather ──> fetch_data.py ──> weather_raw.csv
     free GROQ_API_KEY is added in Streamlit secrets, an LLM rewrites the answer only from those passages with citations;
     if the key is missing or fails, it falls back automatically.
 
+### Viva questions about the improved pest-risk model
+23. **How did you choose the improved network without cheating?** 5-fold stratified cross-validation on the training
+    set only; the test set was used once, after the choice. We never changed the data, the noise, the split or the seed.
+24. **What is a soft-voting ensemble?** Several networks (here 5, different random seeds) each give probabilities for
+    Low/Medium/High; we average them and pick the highest. It reduces the random ups and downs of a single network.
+25. **What is the ceiling and why is 100% impossible?** The noise-free rule label equals the noisy label on 87.2% of
+    test rows. On the other rows the label was flipped at random, so no model can predict it. Our 0.840 is 96.4% of 0.872.
+26. **Why is the test score (0.840) a bit lower than the CV score (0.858)?** Different rows give slightly different
+    scores; with 748 test rows a difference of 1-2% is normal. We report the test score as the final number.
