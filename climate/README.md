@@ -1,4 +1,4 @@
-# Farmer AgriBot - Climate Resilience module (climate stress)
+# Farmer AgriBot - Climate Resilience
 
 Part of the group project *Farmer AgriBot*. This folder rates the **climate stress (Low / Medium / High)** of a crop
 in a Karnataka district for a month, comparing **real NASA POWER weather** with the district's **1991-2020 normal**
@@ -12,6 +12,26 @@ Tab 2 is the shared **Ask AgriBot** chatbot (`../chatbot/`).
 **Live app: https://farmer-agribot-climate.streamlit.app/** (branch `climate-resilience`, main file `climate/app.py`, Python 3.13)
 
 Coverage: 5 crops x 9 districts x 34 years (1991-2024), monthly. No API keys anywhere.
+
+## Recommend crops from your weather
+
+Open **Climate tools → Recommend crops** in either Streamlit app. Select a district and month, then enter
+the average temperature, average daily high, average relative humidity and total rainfall for that month.
+You can add rainy days (at least 2.5 mm), the longest dry spell, or the duration and daily high of a sudden
+hot spell. Submit again after changing the weather to compare the crop rankings. The existing live and
+historical CNN is under **Check a crop for climate stress**.
+
+The recommender compares the scenario with eight similar historical months from 1991–2024 for the
+selected district and calendar month. It uses the existing crop calendar, weather records, climate
+normals and stress rules. Temperature, rainfall, humidity and optional rainfall-pattern inputs help
+select comparable months. Daily highs and rain totals are adjusted to represent the scenario, and a
+hot spell raises the warmest days to at least the entered high. If you supply a dry spell, the stress
+rule uses it directly. Lower mean stress points indicate a better climate fit. Crops with equal scores
+share the same rank. The dataset provides rule-derived stress estimates for five crops and has no
+observed planting success or yield data.
+
+The committed humidity data comes from NASA POWER monthly `RH2M` at the same district locations
+and years. To refresh the file, run `python climate/fetch_humidity.py` from the repo root.
 
 ## Run order (from the repo root; data, model and results are committed, so you can jump to step 6)
 | Step | Command | Output |
