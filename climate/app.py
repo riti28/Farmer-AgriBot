@@ -1,9 +1,9 @@
 """
-Step 6: Streamlit app for CLIMATE RESILIENCE with 2 tabs.
-  Tab 1 "Climate Stress Predictor": crop + the daily weather of a month (the latest 30 days from
+Step 6: Streamlit app for crop recommendations, climate stress and Ask AgriBot.
+  Climate tools include manual crop recommendations and the "Climate Stress Predictor": crop + the daily weather of a month (the latest 30 days from
         NASA POWER, or a past month), compared with the 1991-2020 normal -> CNN -> Low/Medium/High,
         confidence, resilient practices from our notes
-  Tab 2 "Ask AgriBot": the shared chatbot (answers only from our notes, with citations)
+  "Ask AgriBot": the shared chatbot (answers only from our notes, with citations)
 
 Run (from the repo root): streamlit run climate/app.py
 """
@@ -21,7 +21,8 @@ from chatbot.kannada import pretty, t
 from chatbot.modules import fresh_import
 
 # this folder's code; imported again automatically after a git push changes it
-predict = fresh_import(HERE, ["fetch_data", "make_dataset", "predict"])
+recommend = fresh_import(HERE, ["fetch_data", "make_dataset", "recommend"])
+predict = fresh_import(HERE, ["predict"])
 
 COLOUR = {"Low": "green", "Medium": "orange", "High": "red"}
 
@@ -37,7 +38,7 @@ def tip_query(crop, rain_dev, dry_spell, heat_days, normal_rain):
     return "climate resilient practices crop insurance weather advisory"
 
 
-def predictor_tab(lang):
+def stress_tab(lang):
     """The climate-stress predictor (also used by the integrated app).
     The CNN reads the daily rain and max temperature of a month: the latest 30 days or a past month."""
     c1, c2 = st.columns(2)
@@ -88,12 +89,76 @@ def predictor_tab(lang):
         show_tips(tip_query(crop, s["rain_dev_pct"], s["max_dry_spell"], s["heat_days"], s["normal_rain_mm"]), lang)
 
 
+
+def recommendation_tab(lang):
+    c1, c2 = st.columns(2)
+    district = c1.selectbox("District", list(predict.DISTRICTS), key="crop_weather_district")
+    month = c2.selectbox("Month", range(1, 13), index=6, format_func=lambda m: calendar.month_name[m],
+                         key="crop_weather_month")
+    typical = recommend.typical_weather(district, month)
+    location_key = f"{district}_{month}"
+    st.caption("Starts with typical weather for the selected district and month. Edit the values to test a scenario.")
+    max_days = calendar.monthrange(2024, month)[1]
+
+    with st.form("crop_weather_form"):
+        c1, c2 = st.columns(2)
+        mean_temp = c1.number_input("Average temperature (°C)", value=round(float(typical.mean_temp_c), 1),
+                                    step=0.5, key=f"crop_mean_{location_key}")
+        mean_high = c2.number_input("Average daily high (°C)", value=round(float(typical.tmax_mean), 1),
+                                    step=0.5, key=f"crop_high_{location_key}")
+        humidity = c1.number_input("Average relative humidity (%)", 0.0, 100.0,
+                                   value=round(float(typical.humidity_pct), 1), step=1.0,
+                                   key=f"crop_humidity_{location_key}")
+        rain = c2.number_input("Total monthly rainfall (mm)", min_value=0.0,
+                               value=round(float(typical.rain_mm), 1), step=1.0,
+                               key=f"crop_rain_{location_key}")
+        with st.expander("Rainfall pattern and short hot spell (optional)"):
+            c1, c2 = st.columns(2)
+            rainy = c1.number_input("Rainy days (at least 2.5 mm)", 0, max_days, value=None, key="crop_rainy_days")
+            dry = c2.number_input("Longest dry spell (days)", 0, max_days, value=None, key="crop_dry_spell")
+            hot_days = c1.number_input("Hot spell duration (days)", 0, max_days, value=0, key="crop_hot_days")
+            hot_high = c2.number_input("Hot spell daily high (°C)", value=None, step=0.5, key="crop_hot_high")
+            st.caption("For a sudden spike, enter the expected high and how many days it will last.")
+        submitted = st.form_submit_button("Recommend crops", type="primary")
+
+    if submitted:
+        try:
+            ranked = recommend.rank_crops(district, month, mean_temp_c=mean_temp, mean_high_c=mean_high,
+                                         humidity_pct=humidity, rain_mm=rain, rainy_days=rainy, dry_spell=dry,
+                                         hot_days=hot_days, hot_high_c=hot_high)
+        except ValueError as error:
+            st.error(str(error))
+            return
+        best_score = ranked["Mean stress points"].min()
+        ranked["Crop"] = ranked["Crop"].map(lambda crop: pretty(crop, lang))
+        best = ranked.loc[ranked["Mean stress points"] == best_score, "Crop"]
+        title = "Lowest estimated climate stress" if len(best) == 1 else "Tied for lowest estimated climate stress"
+        st.subheader(f"{title}: {', '.join(best)}")
+        if ranked["Low-stress scenarios"].max() == 0:
+            st.warning("Every crop has some estimated stress under these conditions.")
+        st.dataframe(ranked, hide_index=True, width="stretch", column_config={
+            "Low-stress scenarios": st.column_config.NumberColumn(format="percent"),
+        })
+        st.caption("Lower stress points indicate a better climate fit. Humidity helps match historical weather. "
+                   "Scores estimate weather stress using the project's rules and seasonal crop calendar.")
+
+
+def predictor_tab(lang):
+    """Climate tools shared with the combined AgriBot app."""
+    mode = st.radio("Climate tool", ["Recommend crops", "Check a crop for climate stress"],
+                    horizontal=True, key="climate_tool")
+    if mode == "Recommend crops":
+        recommendation_tab(lang)
+    else:
+        stress_tab(lang)
+
+
 def main():
     st.set_page_config(page_title="AgriBot - Climate Resilience", page_icon="🌦️")
     lang = "English"   # the app is English only
     st.title("🌦️ " + t("Farmer AgriBot", lang) + " - " + t("Climate Resilience", lang))
     show_disclaimer(lang)
-    tab1, tab2 = st.tabs([t("Climate Stress Predictor", lang), t("Ask AgriBot", lang)])
+    tab1, tab2 = st.tabs(["Climate tools", t("Ask AgriBot", lang)])
     with tab1:
         predictor_tab(lang)
     with tab2:
