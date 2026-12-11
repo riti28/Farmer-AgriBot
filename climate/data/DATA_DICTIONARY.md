@@ -21,6 +21,12 @@ Shivamogga, Kalaburagi, Bengaluru Rural); see `fetch_data.py`.
 | T2M | deg C | daily mean air temperature |
 | PRECTOTCORR | mm/day | rainfall (bias-corrected) |
 
+## `data/humidity_monthly.csv` (3,672 rows: 9 districts × 34 years × 12 months)
+
+`district, year, month, humidity_pct`. The last column is monthly mean relative humidity (%) at 2 m
+from NASA POWER's monthly agricultural point API (`RH2M`). Regenerate with `climate/fetch_humidity.py`.
+The crop recommender joins this table to the existing crop records on district, year and month.
+
 ## `data/normals_1991_2020.csv`
 `district, month, normal_rain_mm` (mean monthly rain 1991-2020), `normal_tmax` (mean daily max, deg C).
 
