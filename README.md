@@ -41,6 +41,9 @@ the apps run them with onnxruntime.
 ## Results (stratified 80/20 split, random_state=42; best network by macro-F1 is saved)
 | Module | Model | Accuracy | Macro-F1 | ROC-AUC (OvR) |
 |---|---|---|---|---|
+| IPM (3,740 rows) | Dummy baseline | 0.531 | 0.231 | 0.500 |
+| | MLP, 3 hidden layers (64-32-16) | 0.805 | 0.771 | 0.870 |
+| | **5 MLPs (64-32-16) voting together** | **0.840** | **0.813** | **0.876** |
 | Soil (3,800 rows) | Dummy baseline | 0.428 | 0.200 | 0.500 |
 | | Transformer, 1 attention layer | 0.872 | 0.867 | 0.917 |
 | | **Transformer, 2 attention layers** | **0.879** | **0.875** | **0.917** |
@@ -56,21 +59,6 @@ noise, so about 0.90 is the ceiling and the networks learn the rules, not field 
 
 **Ask AgriBot (154 questions, combined corpus, no LLM):** Hit@3 0.95, answered 0.99, off-topic refused 9/10,
 grounded 0.82 (details per module in `chatbot/README.md`).
-
-## About the teammate's zip (`Karnataka_AgriBot_Corrected`)
-It did **not** contain separate Soil / Water / Climate modules. It was one "crop suitability + knowledge assistant"
-project. What we did with each part:
-
-| In the zip | Decision | Why |
-|---|---|---|
-| 9 district points (lat, lon) and the NASA POWER fetcher | **Kept** (points reused in all 3 modules; we re-fetched with more weather variables and years) | real, reproducible public data |
-| `crop_recommendation.csv` (Kaggle, 2,200 rows, 22 crops) | **Replaced** by SoilGrids soil + NASA POWER weather + FAO ECOCROP | no location and no documented source; the zip's own README says it is not Karnataka data |
-| `karnataka_real_crop_production.csv` (2,934 rows) | **Not used** | no raw government download or receipt; the zip's README says its provenance is unverified |
-| NumPy-from-scratch models incl. MLP / ResNet | **Replaced** by a different PyTorch network per part (Transformer, LSTM, CNN) exported to ONNX | readable standard library code; each part uses a different deep-learning model |
-| 26-document BM25 corpus of schemes (with Kannada summaries) | **Reused as leads**: official links (Soil Health Card guidelines, PMKSY-PDMC 2023 guidelines, PMFBY guidelines, UAS Bengaluru varieties book, IIMR ragi practices, ICAR Kharif advisories, UAS Dharwad natural-farming module, MANAGE Karnataka schemes) were re-checked and used for new notes in our own words | unofficial links (e.g. yuvakanaja.in) dropped; schemes outside our 3 topics (Bhoomi, Yeshasvini, scholarships, KCC, e-NAM) not used |
-| Kannada words in the UI and retriever | **Not used**: the app is English only (a Kannada label list is kept in `chatbot/kannada.py` for later) | team decision to keep the UI in English |
-| FastAPI + HTML UI, custom JSON-RPC MCP server | **Replaced** by Streamlit apps and a FastMCP server | same stack as IPM |
-| IPM material (DPPQS AESA guide, NICRA pesticide calculators) | **Ignored** | IPM is final |
 
 ## Optional LLM
 Not needed. With a free Groq key (`GROQ_API_KEY` in Streamlit **Manage app → ⋮ → Settings → Secrets**) the chatbot
