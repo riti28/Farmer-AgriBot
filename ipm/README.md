@@ -138,7 +138,7 @@ Expected output (numbers may change slightly if you retrain):
 **Test with the MCP Inspector:** `mcp dev mcp_server.py`, open the link it prints, click *Tools → pest_risk* and
 enter `crop=cotton, crop_stage=flowering, temp=22, humidity=55, rainfall=0`.
 
-**Use from Claude Desktop:** add this to `claude_desktop_config.json` (use your own full paths):
+**Use from an AI assistant app:** add this to the app's MCP config file (use your own full paths):
 
 ```json
 {

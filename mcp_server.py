@@ -1,5 +1,5 @@
 """
-BONUS: one MCP server for the whole AgriBot, so an AI assistant (Claude Desktop, MCP Inspector, ...)
+BONUS: one MCP server for the whole AgriBot, so an AI assistant (a desktop AI app, MCP Inspector, ...)
 can use the soil, water and climate models and the shared knowledge base.
 (The IPM tools stay in ipm/mcp_server.py, unchanged.)
 

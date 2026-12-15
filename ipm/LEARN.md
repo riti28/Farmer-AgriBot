@@ -120,7 +120,7 @@ NASA POWER weather ──> fetch_data.py ──> weather_raw.csv
     questions they went from 0.32 / 0.29 (old TF-IDF) to 0.96 / 0.79 (new hybrid).
 14. **What are the limitations?** Rule-based labels, thresholds mostly from Indian studies, one weather point per site,
     fixed sowing weeks, no soil/variety/pesticide data, small self-written corpus and evaluation questions.
-15. **What is the MCP server for?** It lets AI assistants such as Claude Desktop call our two tools (pest risk and IPM
+15. **What is the MCP server for?** It lets AI assistants call our two tools (pest risk and IPM
     search) in a standard way, so the module can plug into a larger chatbot.
 
 ### New viva questions about the improved "Ask IPM"
