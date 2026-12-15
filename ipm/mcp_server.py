@@ -1,5 +1,5 @@
 """
-BONUS: MCP server so an AI assistant (Claude Desktop, MCP Inspector, ...) can use our IPM tools.
+BONUS: MCP server so an AI assistant (a desktop AI app, MCP Inspector, ...) can use our IPM tools.
 
 Tools:
   pest_risk(...)               -> neural-network pest risk for one crop and week of weather
