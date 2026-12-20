@@ -1,11 +1,12 @@
 """
 Step 6: Streamlit app for WATER CONSERVATION with 2 tabs.
   Tab 1 "Irrigation Need Predictor": crop + stage + 14 days of daily weather (the latest real days
-        from NASA POWER, or a past week) -> LSTM -> Low/Medium/High, confidence, water numbers, tips
+        from NASA POWER, or a past week) -> LSTM -> Low/Medium/High, recommendation
   Tab 2 "Ask AgriBot": the shared chatbot (answers only from our notes, with citations)
 
 Run (from the repo root): streamlit run water/app.py
 """
+from html import escape
 import os
 import sys
 import pandas as pd
@@ -14,19 +15,33 @@ import streamlit as st
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # repo root, so "chatbot" can be imported
 sys.path.insert(0, HERE)                    # this folder, so "predict" can be imported
-from chatbot.chat_ui import chat_tab, show_disclaimer, show_tips
+from chatbot.chat_ui import chat_tab, show_disclaimer
 from chatbot.kannada import pretty, t
 from chatbot.modules import fresh_import
 
 # this folder's code; imported again automatically after a git push changes it
 predict = fresh_import(HERE, ["fetch_data", "make_dataset", "predict"])
 
-COLOUR = {"Low": "green", "Medium": "orange", "High": "red"}
-TIP_QUERY = {"rice": "save water in paddy alternate wetting and drying",
-             "sugarcane": "save water in sugarcane drip trash mulching",
-             "cotton": "drip irrigation furrow irrigation cotton water",
-             "maize": "critical stages maize irrigation water",
-             "ragi": "mulching in-situ moisture conservation dry spell"}
+def prediction_card(crop, district, label):
+    advice = {
+        "Low": "Check soil moisture before watering. If the root zone is still moist, wait and check again.",
+        "Medium": "Plan irrigation according to the crop's current soil moisture and field conditions.",
+        "High": "Check the root zone promptly. If the soil is dry, prioritise irrigation.",
+    }
+    st.markdown(f"""
+<div style="background:#000;color:#e7e7e7;border:1px solid #272727;border-radius:15px;padding:15px;font-size:20px;line-height:1.6">
+<div style="font-size:23px;font-weight:700;margin-bottom:15px">Water Conservation – Prediction</div>
+<b>Selected crop</b><br>{escape(crop)}
+<div style="margin-top:15px"><b>District</b><br>{escape(district)}</div>
+<div style="border-top:1px solid #181818;margin:24px 0;padding-top:24px">
+<b style="font-size:18px;color:#ccc">Predicted irrigation requirement</b>
+<div style="font-size:30px;font-weight:600;color:#00c45b;margin:11px 0">{escape(label)}</div>
+<span style="background:#001e0e;color:#00cb60;font-size:15px;font-weight:600;padding:4px 9px;border-radius:16px">LSTM prediction</span>
+</div>
+<b>Recommendation</b>
+<div style="margin-top:16px">Irrigation demand is estimated to be at a {label.lower()} level. {advice[label]}</div>
+</div>
+""", unsafe_allow_html=True)
 
 
 def predictor_tab(lang):
@@ -63,15 +78,8 @@ def predictor_tab(lang):
     st.bar_chart(chart, stack=False)
 
     if st.button("Predict", type="primary", key="w_predict"):
-        label, confidence, probs, numbers = predict.irrigation_need(crop, stage, days)
-        st.subheader(f"Irrigation need: :{COLOUR[label]}[{label}]")
-        st.write(f"Model confidence (LSTM neural network): **{confidence:.0%}**")
-        st.write(f"Crop water need in the last 7 days: **{numbers['etc_mm']} mm** "
-                 f"(ET0 {numbers['et0_mm']} mm × Kc {predict.kc_for(crop, stage):.2f}); rain {numbers['rain_mm']} mm; "
-                 f"rain does not cover about **{numbers['net_need_mm']} mm**.")
-        st.caption("Probability of each class")
-        st.bar_chart(pd.Series(probs).reindex(["Low", "Medium", "High"]))
-        show_tips(TIP_QUERY[crop], lang)
+        label, *_ = predict.irrigation_need(crop, stage, days)
+        prediction_card(pretty(crop, lang), district, label)
 
 
 def main():
