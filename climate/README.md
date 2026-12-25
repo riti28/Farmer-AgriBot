@@ -15,11 +15,12 @@ Coverage: 5 crops x 9 districts x 34 years (1991-2024), monthly. No API keys any
 
 ## Recommend crops from your weather
 
-Open **Climate tools → Recommend crops** in either Streamlit app. Select a district and month, then enter
+Open **Which crop suits the weather?** in either Streamlit app. Select a district and month, then open
+**Change the weather** to enter
 the average temperature, average daily high, average relative humidity and total rainfall for that month.
 You can add rainy days (at least 2.5 mm), the longest dry spell, or the duration and daily high of a sudden
 hot spell. Submit again after changing the weather to compare the crop rankings. The existing live and
-historical CNN is under **Check a crop for climate stress**.
+historical CNN is under **Is the weather hard on my crop?**.
 
 The recommender compares the scenario with eight similar historical months from 1991–2024 for the
 selected district and calendar month. It uses the existing crop calendar, weather records, climate
