@@ -21,7 +21,7 @@ exact copy of the `ipm` branch and is not changed.
 python -m venv .venv            # Python 3.13
 # Windows: .venv\Scripts\activate     Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app.py            # integrated app (sidebar: choose the module)
+streamlit run app.py            # integrated app (front page: choose a check)
 streamlit run soil/app.py       # or one module on its own (also water/app.py, climate/app.py, ipm/app.py)
 python mcp_server.py --test     # bonus MCP server: soil_suitability, irrigation_need, climate_stress, search_agribot_knowledge
 python chatbot/eval.py          # chatbot evaluation
