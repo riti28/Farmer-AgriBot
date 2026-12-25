@@ -1,0 +1,10 @@
+# Light colours and large text, easy to read outdoors on a phone
+[theme]
+base = "light"
+primaryColor = "#17603A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF4EA"
+textColor = "#14261A"
+baseFontSize = 18
+font = "'Anek Kannada':https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@400;500;600;700&display=swap"
+headingFont = "'Baloo Tamma 2':https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;700&display=swap"
